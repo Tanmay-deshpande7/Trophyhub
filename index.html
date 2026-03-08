@@ -1,0 +1,4146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Trophy and Frame Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Base styles (unchanged) */
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #e0f7fa;
+        color: #333333;
+        transition: background-color 0.3s ease;
+        overflow-x: hidden;
+      }
+      body.dark {
+        background-color: #111827;
+        color: #e5e7eb;
+      }
+      .card {
+        background-color: #ffffff;
+        border-radius: 1.5rem;
+        box-shadow: none;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      }
+      .card-no-shadow {
+        box-shadow: none;
+      }
+      body.dark .card,
+      body.dark .page-container {
+        background-color: #1f2937;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      }
+      .btn-primary {
+        transition: all 0.3s ease;
+        background: linear-gradient(to right, #22d3ee, #06b6d4);
+        color: white;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-primary:after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.15);
+        transform: translate(-50%, -50%) rotate(45deg);
+        transition: transform 0.5s ease-in-out;
+      }
+      .btn-primary:hover:after {
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+      .btn-primary:hover {
+        box-shadow: 0 6px 15px rgba(6, 182, 212, 0.4);
+      }
+      body.dark .btn-primary {
+        background: linear-gradient(to right, #3b82f6, #1d4ed8);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+      body.dark .btn-primary:hover {
+        box-shadow: 0 6px 15px rgba(30, 64, 175, 0.6);
+      }
+      .page-container {
+        background: #ffffff;
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        box-shadow: none;
+        transition: background-color 0.3s ease;
+      }
+      input,
+      select,
+      textarea {
+        background-color: #ffffff;
+        color: #1f2937;
+        border-color: #d1d5db;
+      }
+      body.dark input,
+      body.dark select,
+      body.dark textarea {
+        background-color: #374151;
+        color: #f3f4f6;
+        border-color: #4b5563;
+      }
+      body.dark input:focus,
+      body.dark select:focus,
+      body.dark textarea:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 1px #3b82f6;
+      }
+      .text-gold {
+        color: #b45309;
+      }
+      body.dark .text-gold {
+        color: #fcd34d;
+      }
+      body.dark header {
+        background-color: #1f2937;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+      }
+      /* Menu Specific CSS (unchanged) */
+      #sidebar-menu {
+        transition: transform 0.3s ease-out;
+        transform: translateX(-100%);
+      }
+      #sidebar-menu.translate-x-0 {
+        transform: translateX(0);
+      }
+      #blur-overlay {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+      .dropdown-item {
+        color: #1f2937;
+        background-color: #ffffff !important;
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+        text-align: left;
+        width: 100%;
+        display: block;
+        cursor: pointer;
+      }
+      .dropdown-item:hover {
+        background-color: #f3f4f6 !important;
+      }
+      #sidebar-auth-links button,
+      #sidebar-user-nav button {
+        width: 100%;
+        display: block;
+      }
+      body.dark #sidebar-menu {
+        background-color: #1f2937;
+      }
+      body.dark .dropdown-item {
+        color: #e5e7eb;
+        background-color: #374151 !important;
+      }
+      body.dark .dropdown-item:hover {
+        background-color: #4b5563 !important;
+      }
+      /* Custom Toggle Switch Styling (unchanged) */
+      .switch input:checked + div {
+        background-color: #3b82f6;
+      }
+      .switch input + div:after {
+        background-color: #ffffff;
+      }
+      .switch input:checked + div:after {
+        transform: translateX(100%);
+      }
+      /* Design Selection Gallery Styles (unchanged) */
+      .design-gallery-item {
+        border: 4px solid transparent;
+        transition: border-color 0.2s ease;
+        cursor: pointer;
+        border-radius: 0.5rem;
+      }
+      .design-gallery-item:hover {
+        border-color: #93c5fd;
+        /* light blue */
+      }
+      .design-gallery-item.selected {
+        border-color: #3b82f6;
+        /* dark blue */
+        box-shadow: 0 4px 10px rgba(59, 130, 246, 0.5);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col items-center">
+    <div
+      id="modal"
+      class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center p-4 z-50"
+    >
+      <div
+        class="card p-6 rounded-xl shadow-2xl max-w-sm w-full text-center bg-gray-800 border border-gray-700 dark:bg-gray-700 dark:border-gray-600"
+      >
+        <h3
+          id="modal-message"
+          class="text-xl font-bold mb-4 text-gray-200 dark:text-white"
+        ></h3>
+
+        <button
+          id="modal-ok-btn"
+          class="btn-primary py-2 px-6 rounded-xl transition duration-300 shadow-md"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+    <div
+      id="address-modal"
+      class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center p-4 z-50"
+    >
+      <div
+        class="card p-6 rounded-xl shadow-2xl max-w-lg w-full bg-white dark:bg-gray-800"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl font-bold text-gold">Add New Address</h3>
+          <button
+            id="address-modal-close-btn"
+            class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"
+          >
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+
+        <form id="add-address-form" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="col-span-full">
+              <label
+                for="new-address-line1"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >Address Line 1</label
+              >
+
+              <input
+                type="text"
+                id="new-address-line1"
+                required
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+              />
+            </div>
+
+            <div class="col-span-full">
+              <label
+                for="new-address-line2"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >Address Line 2 (Optional)</label
+              >
+
+              <input
+                type="text"
+                id="new-address-line2"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+              />
+            </div>
+
+            <div>
+              <label
+                for="new-address-city"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >City</label
+              >
+
+              <input
+                type="text"
+                id="new-address-city"
+                required
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+              />
+            </div>
+
+            <div>
+              <label
+                for="new-address-state"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >State</label
+              >
+
+              <input
+                type="text"
+                id="new-address-state"
+                required
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+              />
+            </div>
+
+            <div class="col-span-full">
+              <label
+                for="new-address-zip"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >Zip Code</label
+              >
+
+              <input
+                type="text"
+                id="new-address-zip"
+                required
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+          >
+            Save New Address
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="design-selection-modal"
+      class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center p-4 z-50"
+    >
+      <div
+        class="card p-6 rounded-xl shadow-2xl max-w-2xl w-full bg-white dark:bg-gray-800"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl font-bold text-gold">
+            Select Your Preferred Design
+          </h3>
+
+          <button
+            id="design-modal-close-btn"
+            class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"
+          >
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-400 mb-4">
+          Click an image to select it. The manufacturer will provide a final
+          price based on your choice.
+        </p>
+
+        <div
+          id="design-gallery-container"
+          class="grid grid-cols-2 md:grid-cols-3 gap-4 max-h-96 overflow-y-auto p-2 bg-gray-50 dark:bg-gray-700 rounded-lg"
+        >
+          <p id="design-gallery-loading" class="text-center col-span-full p-4">
+            Loading designs...
+          </p>
+        </div>
+
+        <button
+          id="design-modal-confirm-btn"
+          classs="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary mt-6"
+          disabled
+        >
+          Confirm Selection
+        </button>
+      </div>
+    </div>
+    <!-- ====== NEW: PAYMENT MODAL (non-destructive insertion) ====== -->
+<div id="__payment_modal" aria-hidden="true" style="display:none;">
+
+  <div class="pm-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:18px">Complete Payment</h3>
+      <button id="__pm_close" style="background:transparent;border:0;font-size:18px;cursor:pointer">✕</button>
+    </div>
+
+    <p id="__pm_note" style="color:#444;margin:10px 0 6px 0;font-size:14px">This is a demo payment. No real cards are charged.</p>
+
+    <div style="margin-top:6px">
+      <label>Amount to pay</label>
+      <div style="font-weight:700;font-size:18px" id="__pm_amount">₹0.00</div>
+    </div>
+
+    <form id="__pm_form" style="margin-top:10px">
+      <input type="hidden" id="__pm_request_id" />
+      <div style="margin-top:8px">
+        <label for="__pm_card_name">Name on card</label>
+        <input id="__pm_card_name" placeholder="Full name (demo)" />
+      </div>
+
+      <div style="margin-top:8px">
+        <label for="__pm_card_num">Card number (demo)</label>
+        <input id="__pm_card_num" placeholder="4242 4242 4242 4242" />
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1">
+          <label for="__pm_exp">Expiry</label>
+          <input id="__pm_exp" placeholder="MM/YY" />
+        </div>
+        <div style="width:140px">
+          <label for="__pm_cvv">CVV</label>
+          <input id="__pm_cvv" placeholder="123" />
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <label for="__pm_method">Payment method</label>
+        <select id="__pm_method">
+          <option value="card">Card (demo)</option>
+          <option value="upi">UPI (demo)</option>
+          <option value="netbanking">Netbanking (demo)</option>
+        </select>
+      </div>
+
+      <div class="actions" style="margin-top:12px">
+        <button class="__pay-btn __pay-confirm" id="__pm_submit" type="submit">Pay Now</button>
+        <button class="__pay-btn __pay-cancel" id="__pm_cancel" type="button">Cancel</button>
+      </div>
+
+      <div id="__pm_status" style="margin-top:10px;color:#444;min-height:18px"></div>
+    </form>
+  </div>
+</div>
+<!-- ====== END PAYMENT MODAL ====== -->
+
+
+    <div id="blur-overlay" class="fixed inset-0 bg-black/10 hidden"></div>
+
+    <div
+      id="sidebar-menu"
+      class="fixed top-0 left-0 h-full w-3/4 md:w-1/4 lg:w-[15%] p-4 shadow-xl z-50 flex flex-col space-y-6 dark:bg-gray-800 bg-white"
+    >
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gold">Menu</h2>
+
+        <button
+          id="sidebar-close-btn"
+          class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="flex flex-col space-y-3 flex-1">
+        <a
+          href="#"
+          id="nav-home"
+          class="nav-link customer-nav font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200"
+          >Home (Customize)</a
+        >
+
+        <a
+          href="#"
+          id="nav-my-quotations"
+          class="nav-link customer-nav font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200"
+          >My Quotations</a
+        >
+
+        <a
+          href="#"
+          id="nav-mfr-new-requests"
+          class="nav-link mfr-nav font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200 hidden"
+          >New Requests</a
+        >
+
+        <a
+          href="#"
+          id="nav-mfr-pricing"
+          class="nav-link mfr-nav font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200 hidden"
+          >Ready for Pricing</a
+        >
+
+        <a
+          href="#"
+          id="nav-mfr-uploaded"
+          class="nav-link mfr-nav font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200 hidden"
+          >Uploaded (Waiting)</a
+        >
+
+        <a
+          href="#"
+          id="nav-mfr-approved"
+          class="nav-link mfr-nav font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200 hidden"
+          >Approved & In-Progress</a
+        >
+
+        <a
+          id="settings-link"
+          href="#"
+          class="nav-link font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200 hidden"
+          >Settings</a
+        >
+
+        <a
+          href="#"
+          id="nav-about"
+          class="nav-link font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200"
+          >About Us</a
+        >
+
+        <a
+          href="#"
+          id="nav-help"
+          class="nav-link font-medium text-gray-700 dark:text-white hover:text-blue-600 transition duration-200"
+          >Help / Grievance</a
+        >
+      </nav>
+
+      <div id="sidebar-auth-nav" class="flex flex-col space-y-3 border-t pt-4">
+        <div id="sidebar-auth-links" class="flex flex-col space-y-2 w-full">
+          <button
+            id="sidebar-nav-login-btn"
+            class="w-full text-left font-medium text-blue-600 hover:text-blue-800 transition duration-200 p-2 bg-white rounded-lg dark:bg-gray-700 dark:text-blue-400 dark:hover:bg-gray-600"
+          >
+            Login
+          </button>
+
+          <div id="login-dropdown" class="space-y-1 hidden w-full">
+            <button id="login-role-customer" class="dropdown-item">
+              Customer Login
+            </button>
+
+            <button id="login-role-manufacturer" class="dropdown-item">
+              Manufacturer Login
+            </button>
+
+            <button id="login-role-admin" class="dropdown-item">
+              Admin Login
+            </button>
+          </div>
+
+          <button
+            id="sidebar-nav-signup-btn"
+            class="w-full text-left font-medium text-blue-600 hover:text-blue-800 transition duration-200 mt-2 p-2 bg-white rounded-lg dark:bg-gray-700 dark:text-blue-400 dark:hover:bg-gray-600"
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <div
+          id="sidebar-user-nav"
+          class="flex flex-col space-y-2 hidden w-full"
+        >
+          <span
+            id="sidebar-user-id"
+            class="text-sm font-semibold truncate text-gray-700 dark:text-gray-300"
+          ></span>
+
+          <button
+            id="sidebar-logout-btn"
+            class="w-full text-left font-medium text-red-600 hover:text-red-800 transition duration-200 p-2 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-red-400 dark:hover:bg-gray-600"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <header
+      class="w-full shadow-lg p-4 sticky top-0 z-40 dark:bg-gray-900 bg-white"
+    >
+      <nav class="container mx-auto flex justify-between items-center">
+        <button
+          id="menu-toggle-btn"
+          class="text-gray-800 hover:text-blue-600 focus:outline-none transition duration-150 dark:text-gray-200 dark:hover:text-blue-400"
+        >
+          <svg
+            class="w-8 h-8"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            ></path>
+          </svg>
+        </button>
+
+        <h1
+          id="brand-title"
+          class="text-3xl font-bold text-gold cursor-pointer"
+        >
+          The Trophy Hub
+        </h1>
+
+        <div id="user-nav-desktop" class="flex items-center space-x-4">
+          <div id="user-nav" class="flex items-center space-x-4 hidden">
+            <span
+              id="user-id"
+              class="text-sm font-semibold truncate text-gray-700 dark:text-gray-300"
+            ></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main
+      class="container mx-auto p-4 flex-1 flex flex-col items-center w-full"
+    >
+      <section
+        id="login-pages"
+        class="w-full max-w-md p-8 card mt-12 transition-transform duration-500 transform scale-100 hidden bg-white"
+      >
+        <h2
+          id="auth-heading"
+          class="text-center text-3xl font-bold mb-6 text-gold"
+        >
+          Choose Your Role
+        </h2>
+
+        <form id="customer-login-form" class="space-y-6 hidden">
+          <h3 class="text-center text-2xl font-bold text-gold">
+            Customer Login
+          </h3>
+
+          <div>
+            <label
+              for="customer-login-email"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Email</label
+            >
+
+            <input
+              type="email"
+              id="customer-login-email"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div>
+            <label
+              for="customer-login-password"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Password</label
+            >
+
+            <input
+              type="password"
+              id="customer-login-password"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+          >
+            Login
+          </button>
+
+          <p class="mt-6 text-center text-sm text-gray-700 dark:text-gray-400">
+            Don't have an account?
+            <button
+              type="button"
+              id="toggle-signup-btn-1"
+              class="text-blue-600 hover:underline font-semibold dark:text-blue-400"
+            >
+              Sign Up
+            </button>
+          </p>
+        </form>
+
+        <form id="manufacturer-login-form" class="space-y-6 hidden">
+          <h3 class="text-center text-2xl font-bold text-gold">
+            Manufacturer Login
+          </h3>
+
+          <div>
+            <label
+              for="manufacturer-login-email"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Email</label
+            >
+
+            <input
+              type="email"
+              id="manufacturer-login-email"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div>
+            <label
+              for="manufacturer-login-password"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Password</label
+            >
+
+            <input
+              type="password"
+              id="manufacturer-login-password"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div>
+            <label
+              for="manufacturer-login-gstin"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >GSTIN</label
+            >
+
+            <input
+              type="text"
+              id="manufacturer-login-gstin"
+              maxlength="15"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+          >
+            Login
+          </button>
+
+          <p class="mt-6 text-center text-sm text-gray-700 dark:text-gray-400">
+            Don't have an account?
+            <button
+              type="button"
+              id="toggle-signup-btn-2"
+              class="text-blue-600 hover:underline font-semibold dark:text-blue-400"
+            >
+              Sign Up
+            </button>
+          </p>
+        </form>
+
+        <form id="admin-login-form" class="space-y-6 hidden">
+          <h3 class="text-center text-2xl font-bold text-gold">Admin Login</h3>
+
+          <div>
+            <label
+              for="admin-login-email"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Email</label
+            >
+
+            <input
+              type="email"
+              id="admin-login-email"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div>
+            <label
+              for="admin-login-password"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Password</label
+            >
+
+            <input
+              type="password"
+              id="admin-login-password"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div>
+            <label
+              for="admin-login-employeeid"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Employee ID</label
+            >
+
+            <input
+              type="text"
+              id="admin-login-employeeid"
+              maxlength="10"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+          >
+            Login
+          </button>
+
+          <p class="mt-6 text-center text-sm text-gray-700 dark:text-gray-400">
+            Don't have an account?
+            <button
+              type="button"
+              id="toggle-signup-btn-3"
+              class="text-blue-600 hover:underline font-semibold dark:text-blue-400"
+            >
+              Sign Up
+            </button>
+          </p>
+        </form>
+
+        <form id="signup-form" class="space-y-6 hidden">
+          <h3 class="text-center text-2xl font-bold text-gold">
+            Create Account
+          </h3>
+
+          <div>
+            <label
+              for="signup-email"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Email</label
+            >
+
+            <input
+              type="email"
+              id="signup-email"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div>
+            <label
+              for="signup-password"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Password</label
+            >
+
+            <input
+              type="password"
+              id="signup-password"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div>
+            <label
+              for="signup-role"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Role</label
+            >
+
+            <select
+              id="signup-role"
+              required
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            >
+              <option value="" disabled selected>Select Role</option>
+
+              <option value="customer">Customer</option>
+
+              <option value="manufacturer">Manufacturer</option>
+
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div id="gstin-container" class="form-group hidden">
+            <label
+              for="signup-gstin"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >GSTIN</label
+            >
+
+            <input
+              type="text"
+              id="signup-gstin"
+              maxlength="15"
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div id="employeeid-container" class="form-group hidden">
+            <label
+              for="signup-employeeid"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >Employee ID</label
+            >
+
+            <input
+              type="text"
+              id="signup-employeeid"
+              maxlength="10"
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label
+                for="first-name"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >First Name</label
+              >
+
+              <input
+                type="text"
+                id="first-name"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+              />
+            </div>
+
+            <div>
+              <label
+                for="last-name"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >Last Name</label
+              >
+
+              <input
+                type="text"
+                id="last-name"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+              />
+            </div>
+
+            <div>
+              <label
+                for="phone-number"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >Phone Number</label
+              >
+
+              <input
+                type="tel"
+                id="phone-number"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+              />
+            </div>
+
+            <div>
+              <label
+                for="date-of-birth"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >Date of Birth</label
+              >
+
+              <input
+                type="date"
+                id="date-of-birth"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center">
+              <input
+                type="checkbox"
+                id="terms-of-service"
+                required
+                class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              />
+
+              <label
+                for="terms-of-service"
+                class="ml-2 block text-sm text-gray-700 dark:text-gray-400"
+                >I agree to the
+                <a
+                  href="#"
+                  class="text-blue-600 hover:underline dark:text-blue-400"
+                  >Terms of Service</a
+                >.</label
+              >
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+          >
+            Sign Up
+          </button>
+
+          <p class="mt-6 text-center text-sm text-gray-700 dark:text-gray-400">
+            Already have an account?
+            <button
+              type="button"
+              id="toggle-login-btn"
+              class="text-blue-600 hover:underline font-semibold dark:text-blue-400"
+            >
+              Sign In
+            </button>
+          </p>
+        </form>
+      </section>
+
+      <div id="app-content-container" class="w-full max-w-4xl">
+        <div id="customer-page" class="w-full page-container">
+          <section id="customization-section" class="w-full p-8 card mt-8">
+            <h2 class="text-center text-3xl font-bold mb-6 text-gold">
+              Customize Your Award
+            </h2>
+
+            <div class="w-full">
+              <form id="trophy-form" class="w-full space-y-6">
+                <div class="form-group">
+                  <label
+                    for="material"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Material:</label
+                  >
+
+                  <select
+                    id="material"
+                    name="material"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+                  >
+                    <option value="" disabled selected>
+                      Select a Material
+                    </option>
+
+                    <option value="wood">Wood</option>
+
+                    <option value="metal">Metal</option>
+
+                    <option value="acrylic">Acrylic</option>
+
+                    <option value="glass">Glass</option>
+
+                    <option value="stone">Stone</option>
+
+                    <option value="plastic">Plastic</option>
+                  </select>
+                </div>
+
+                <div id="sub-material-container" class="form-group hidden">
+                  <label
+                    for="sub-material"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Sub-type:</label
+                  >
+
+                  <select
+                    id="sub-material"
+                    name="sub-material"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+                  ></select>
+                </div>
+
+                <div class="form-group">
+                  <label
+                    for="dimensions"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Dimensions (e.g., 5x7 inches):</label
+                  >
+
+                  <input
+                    type="text"
+                    id="dimensions"
+                    name="dimensions"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label
+                    for="engraving-text"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Engraving Text:</label
+                  >
+
+                  <textarea
+                    id="engraving-text"
+                    name="engraving-text"
+                    rows="4"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label
+                    for="purpose-text"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Purpose (e.g., "For Football Tournament"):</label
+                  >
+
+                  <textarea
+                    id="purpose-text"
+                    name="purpose-text"
+                    rows="2"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label
+                    for="quantity"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Quantity:</label
+                  >
+
+                  <input
+                    type="number"
+                    id="quantity"
+                    name="quantity"
+                    value="1"
+                    min="1"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+                  />
+                </div>
+
+                <div id="address-select-container" class="form-group hidden">
+                  <label
+                    for="address-select"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Select Address:</label
+                  >
+
+                  <select
+                    id="address-select"
+                    name="address-select"
+                    required
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3"
+                  ></select>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+                >
+                  Get Quotations
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <section
+            id="dashboard-section"
+            class="w-full p-8 card card-no-shadow mt-8"
+          >
+            <h2 class="text-center text-3xl font-bold mb-6 text-gold">
+              Your Quotations
+            </h2>
+
+            <div id="quotation-list" class="space-y-4">
+              <p class="text-center text-gray-500 dark:text-gray-400">
+                Loading quotations...
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <div id="manufacturer-page" class="w-full page-container hidden">
+          <h2
+            id="manufacturer-heading"
+            class="text-center text-3xl font-bold mb-6 text-gold"
+          >
+            Manufacturer Dashboard
+          </h2>
+
+          <div id="manufacturer-requests-list" class="space-y-4">
+            <p class="text-center text-gray-500 dark:text-gray-400">
+              Loading new requests...
+            </p>
+          </div>
+        </div>
+
+        <div id="admin-page" class="w-full page-container hidden">
+          <h2 class="text-center text-3xl font-bold mb-6 text-gold">
+            Admin Dashboard
+          </h2>
+
+          <section class="mt-8">
+            <h3
+              class="text-center text-2xl font-bold mb-4 text-gray-700 dark:text-gray-300"
+            >
+              Manage Orders
+            </h3>
+
+            <div id="admin-requests-list" class="space-y-4 overflow-x-auto">
+              <p class="text-center text-gray-500 dark:text-gray-400">
+                Loading all requests...
+              </p>
+            </div>
+          </section>
+
+          <section class="mt-8">
+            <h3
+              class="text-center text-2xl font-bold mb-4 text-gray-700 dark:text-gray-300"
+            >
+              Manage Users
+            </h3>
+
+            <div id="admin-users-list" class="space-y-4 overflow-x-auto">
+              <p class="text-center text-gray-500 dark:text-gray-400">
+                Loading all users...
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <div id="settings-page" class="w-full page-container hidden">
+          <h2 class="text-center text-3xl font-bold mb-6 text-gold">
+            User Settings
+          </h2>
+
+          <div class="p-4 max-w-lg mx-auto space-y-6">
+            <section id="user-details-section" class="card p-6">
+              <h3 class="text-xl font-semibold text-gold mb-4">My Details</h3>
+
+              <form id="user-details-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="col-span-1">
+                    <label
+                      for="settings-first-name"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >First Name</label
+                    >
+
+                    <input
+                      type="text"
+                      id="settings-first-name"
+                      required
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+                    />
+                  </div>
+
+                  <div class="col-span-1">
+                    <label
+                      for="settings-last-name"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >Last Name</label
+                    >
+
+                    <input
+                      type="text"
+                      id="settings-last-name"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+                    />
+                  </div>
+
+                  <div class="col-span-1">
+                    <label
+                      for="settings-phone"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >Phone</label
+                    >
+
+                    <input
+                      type="tel"
+                      id="settings-phone"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+                    />
+                  </div>
+
+                  <div class="col-span-1">
+                    <label
+                      for="settings-dob"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >Date of Birth</label
+                    >
+
+                    <input
+                      type="date"
+                      id="settings-dob"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+                    />
+                  </div>
+                </div>
+
+                <div id="settings-gstin-container" class="hidden">
+                  <label
+                    for="settings-gstin"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >GSTIN</label
+                  >
+
+                  <input
+                    type="text"
+                    id="settings-gstin"
+                    maxlength="15"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+                  />
+                </div>
+
+                <div id="settings-employeeid-container" class="hidden">
+                  <label
+                    for="settings-employeeid"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Employee ID</label
+                  >
+
+                  <input
+                    type="text"
+                    id="settings-employeeid"
+                    maxlength="10"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+                  />
+                </div>
+
+                <div id="settings-address-container" class="hidden">
+                  <label
+                    for="settings-address"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-400"
+                    >Company Address</label
+                  >
+
+                  <textarea
+                    id="settings-address"
+                    rows="2"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3"
+                  ></textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+                >
+                  Update Details
+                </button>
+              </form>
+            </section>
+
+            <section
+              id="address-management-section"
+              class="card p-6 border-t border-gray-200 dark:border-gray-700 hidden"
+            >
+              <h3 class="text-xl font-semibold text-gold mb-4">
+                Manage Addresses
+              </h3>
+
+              <div id="customer-address-list" class="space-y-3 mb-6">
+                <p class="text-center text-gray-500 dark:text-gray-400">
+                  Loading addresses...
+                </p>
+              </div>
+
+              <button
+                id="toggle-add-address-btn"
+                class="w-full mb-4 bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-500"
+              >
+                + Add New Address
+              </button>
+            </section>
+
+            <h3
+              class="text-xl font-semibold text-gold pt-4 border-t border-gray-200 dark:border-gray-700"
+            >
+              Appearance
+            </h3>
+
+            <div
+              class="flex items-center justify-between p-3 border rounded-lg bg-white dark:bg-gray-700 dark:border-gray-600"
+            >
+              <span class="font-medium text-gray-700 dark:text-gray-300"
+                >Dark Mode</span
+              >
+
+              <label
+                class="switch relative inline-flex items-center cursor-pointer"
+              >
+                <input type="checkbox" id="dark-mode-toggle" class="sr-only" />
+
+                <div
+                  class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"
+                ></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="about-page" class="w-full page-container hidden">
+          <h2 class="text-center text-3xl font-bold mb-6 text-gold">
+            About The Trophy Hub
+          </h2>
+
+          <div class="p-4 space-y-4 text-gray-700 dark:text-gray-300">
+            <p>
+              The Trophy Hub is dedicated to connecting customers seeking
+              high-quality, custom awards with verified manufacturers. Our
+              platform streamlines the entire quotation process, ensuring
+              transparency, competitive pricing, and efficient order
+              fulfillment.
+            </p>
+
+            <h3
+              class="text-xl font-semibold text-gray-800 pt-2 dark:text-gray-200"
+            >
+              Our Mission
+            </h3>
+
+            <p>
+              Our mission is to simplify the procurement of custom trophies and
+              recognition items, making it accessible for everyone from small
+              sports leagues to large corporate events.
+            </p>
+          </div>
+        </div>
+
+        <div id="help-page" class="w-full page-container hidden">
+          <h2 class="text-center text-3xl font-bold mb-6 text-gold">
+            Help & Grievance Submission
+          </h2>
+
+          <div class="p-4 max-w-lg mx-auto space-y-6">
+            <div
+              class="text-gray-700 border-b pb-4 dark:text-gray-300 dark:border-gray-600"
+            >
+              <p class="font-semibold">Frequently Asked Questions (FAQ):</p>
+
+              <ul class="list-disc list-inside text-sm pl-4">
+                <li>
+                  **Login Issues:** Ensure you select the correct role
+                  (Customer, Manufacturer, Admin) as your account is tied to a
+                  specific role.
+                </li>
+
+                <li>
+                  **Quote Status:** Quotations typically take 1-2 business days
+                  to receive a price from manufacturers.
+                </li>
+
+                <li>
+                  **Technical Issues:** If you see a "Server error," please
+                  include details in your complaint below.
+                </li>
+              </ul>
+            </div>
+
+            <form id="grievance-form" class="space-y-4">
+              <label
+                for="complaint-text"
+                class="block text-lg font-medium text-red-600 dark:text-red-400"
+                >Submit a Complaint / Grievance:</label
+              >
+
+              <textarea
+                id="complaint-text"
+                rows="5"
+                placeholder="Describe your issue or complaint here..."
+                class="mt-1 block w-full rounded-md border-red-300 shadow-sm focus:border-red-500 focus:ring-red-500 p-3"
+              ></textarea>
+
+              <button
+                type="submit"
+                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-lg text-lg font-bold text-white btn-primary"
+              >
+                Submit Grievance
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- ==================== PAYMENT PAGE SECTION (Hidden by Default) ==================== -->
+<section id="payment-page" class="hidden w-full flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white">
+  <div class="max-w-lg w-full bg-gray-800 rounded-xl shadow-lg p-8 mt-8">
+    <h2 class="text-2xl font-bold mb-2 text-center">Complete Payment</h2>
+    <p class="text-gray-400 text-center mb-6">This is a demo payment. No real cards are charged.</p>
+
+    <div class="mb-4">
+      <label class="block text-sm font-medium mb-1">Amount to Pay</label>
+      <div id="payment-amount" class="text-xl font-semibold">₹0.00</div>
+    </div>
+
+    <form id="payment-form">
+      <input type="hidden" id="payment-request-id" />
+
+      <label class="block text-sm font-medium mt-4">Name on Card</label>
+      <input id="payment-name" type="text" class="w-full p-2 rounded bg-gray-700 border border-gray-600" placeholder="Full name (demo)" />
+
+      <label class="block text-sm font-medium mt-4">Card Number (demo)</label>
+      <input id="payment-card" type="text" class="w-full p-2 rounded bg-gray-700 border border-gray-600" placeholder="4242 4242 4242 4242" />
+
+      <div class="flex space-x-4 mt-4">
+        <div class="flex-1">
+          <label class="block text-sm font-medium">Expiry</label>
+          <input id="payment-exp" type="text" class="w-full p-2 rounded bg-gray-700 border border-gray-600" placeholder="MM/YY" />
+        </div>
+        <div class="w-1/3">
+          <label class="block text-sm font-medium">CVV</label>
+          <input id="payment-cvv" type="text" class="w-full p-2 rounded bg-gray-700 border border-gray-600" placeholder="123" />
+        </div>
+      </div>
+
+      <label class="block text-sm font-medium mt-4">Payment Method</label>
+      <select id="payment-method" class="w-full p-2 rounded bg-gray-700 border border-gray-600">
+        <option value="card">Card (demo)</option>
+        <option value="upi">UPI (demo)</option>
+        <option value="netbanking">Netbanking (demo)</option>
+      </select>
+
+      <div class="flex space-x-4 mt-6">
+        <button type="submit" id="pay-now-btn" class="flex-1 bg-teal-500 hover:bg-teal-600 py-2 rounded-lg text-white font-semibold">Pay Now</button>
+        <button type="button" id="cancel-payment-btn" class="flex-1 bg-gray-500 hover:bg-gray-600 py-2 rounded-lg text-white font-semibold">Cancel</button>
+      </div>
+
+      <p id="payment-status" class="text-center mt-4 text-sm text-gray-300"></p>
+    </form>
+  </div>
+</section>
+<!-- ==================== END PAYMENT PAGE SECTION ==================== -->
+
+
+
+    <footer
+      class="w-full bg-white text-gray-500 p-4 mt-auto text-center border-t border-gray-200 dark:bg-gray-900 dark:text-gray-400 dark:border-gray-700"
+    >
+      <p>&copy; 2025 The Trophy and Frame Hub. All rights reserved.</p>
+    </footer>
+
+    <script type="module">
+      // --- START OF SCRIPT ---
+
+      const API_BASE_URL = "http://localhost:3000/api";
+
+      const DEMO_PASSWORD = "trophy123";
+
+      // --- UI Element References ---
+
+      let loginPagesSection,
+        appContentContainer,
+        settingsPage,
+        trophyForm,
+        modal,
+        modalMessage,
+        materialSelect,
+        subMaterialContainer,
+        signupRoleSelect,
+        gstinContainer,
+        employeeIdContainer,
+        settingsLink,
+        darkModeToggle,
+        addressManagementSection,
+        customerAddressList,
+        addAddressForm,
+        addressModal,
+        adminRequestsList,
+        adminUsersList,
+        quotationList,
+        customizationSection,
+        dashboardSection,
+        manufacturerRequestsList,
+        customerLoginForm,
+        manufacturerLoginForm,
+        adminLoginForm,
+        signupForm,
+        grievanceForm,
+        userNav,
+        sidebarUserNav,
+        sidebarAuthLinks,
+        userIdDisplay,
+        sidebarUserId,
+        blurOverlay,
+        sidebarMenu,
+        designSelectionModal,
+        designGalleryContainer,
+        designModalCloseBtn,
+        designModalConfirmBtn,
+        manufacturerHeading;
+
+      let isDropdownClicked = false;
+
+      let currentSelectedDesignId = null;
+
+      // --- Global store for manufacturer requests ---
+
+      let allManufacturerRequests = [];
+
+      const materialSubtypes = {
+        wood: ["Oak", "Maple", "Cherry", "Walnut"],
+
+        metal: ["Bronze", "Silver", "Gold", "Titanium"],
+
+        acrylic: ["Clear", "Frosted", "Black"],
+
+        glass: ["Tempered", "Crystal", "Etched"],
+
+        stone: ["Marble", "Granite", "Slate"],
+
+        plastic: ["ABS", "Polycarbonate", "PVC"],
+      };
+
+      // --- Core Helper Functions (unchanged) ---
+
+      function showMessage(message) {
+        if (modalMessage) {
+          modalMessage.textContent = message;
+
+          modal.classList.remove("hidden");
+        }
+      }
+
+      function loadCurrentUser() {
+        const user = localStorage.getItem("currentUser");
+
+        return user ? JSON.parse(user) : null;
+      }
+
+      async function handleApiResponse(response) {
+        let data = { message: `Request failed with status ${response.status}` };
+
+        try {
+          data = await response.json();
+        } catch (e) {
+          data.message = `API Error: Server returned status ${response.status}`;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.message || `API Error: ${response.status}`);
+        }
+
+        return data;
+      }
+
+      function formatDateForInput(dateString) {
+        if (!dateString) return "";
+
+        if (typeof dateString === "string" && dateString.includes("T")) {
+          return dateString.split("T")[0];
+        }
+
+        return dateString;
+      }
+
+      // --- Navigation/Page Rendering Functions ---
+
+      function showSidebar() {
+        if (sidebarMenu) sidebarMenu.classList.add("translate-x-0");
+
+        if (blurOverlay) blurOverlay.classList.remove("hidden");
+      }
+
+      function hideSidebar() {
+        if (sidebarMenu) sidebarMenu.classList.remove("translate-x-0");
+
+        if (blurOverlay) blurOverlay.classList.add("hidden");
+
+        if (document.getElementById("login-dropdown"))
+          document.getElementById("login-dropdown").classList.add("hidden");
+
+        isDropdownClicked = false;
+      }
+
+      /**
+
+         * --- MODIFIED ---
+
+         * 'viewType' is now used for both customer and manufacturer.
+
+         */
+
+      function renderPage(pageName, user = null, viewType = "customize") {
+        const allPages = [
+          "login-pages",
+          "customer-page",
+          "manufacturer-page",
+          "admin-page",
+          "about-page",
+          "help-page",
+          "settings-page",
+        ];
+
+        allPages.forEach((id) =>
+          document.getElementById(id)?.classList.add("hidden")
+        );
+
+        appContentContainer.classList.add("hidden");
+
+        customizationSection.classList.add("hidden");
+
+        dashboardSection.classList.add("hidden");
+
+        addressManagementSection.classList.add("hidden");
+
+        if (pageName === "login" || pageName === "signup") {
+          loginPagesSection.classList.remove("hidden");
+
+          customerLoginForm.classList.add("hidden");
+
+          manufacturerLoginForm.classList.add("hidden");
+
+          adminLoginForm.classList.add("hidden");
+
+          if (pageName === "login") {
+            signupForm.classList.add("hidden");
+          } else {
+            signupForm.classList.remove("hidden");
+          }
+        } else if (pageName === "about") {
+          appContentContainer.classList.remove("hidden");
+
+          document.getElementById("about-page").classList.remove("hidden");
+        } else if (pageName === "help") {
+          appContentContainer.classList.remove("hidden");
+
+          document.getElementById("help-page").classList.remove("hidden");
+        } else if (pageName === "settings") {
+          if (!user) {
+            showMessage("Please log in to access your settings.");
+
+            selectLoginRole("customer");
+
+            return;
+          }
+
+          appContentContainer.classList.remove("hidden");
+
+          settingsPage.classList.remove("hidden");
+
+          fetchUserDetails(user.user_id, user.role);
+
+          if (user.role === "customer") {
+            addressManagementSection.classList.remove("hidden");
+
+            fetchCustomerAddresses(user.user_id);
+          }
+        } else if (user) {
+          appContentContainer.classList.remove("hidden");
+
+          switch (user.role) {
+            case "customer":
+              document
+                .getElementById("customer-page")
+                .classList.remove("hidden");
+
+              if (viewType === "myquotations") {
+                dashboardSection.classList.remove("hidden");
+
+                fetchCustomerQuotations(user.user_id);
+              } else {
+                customizationSection.classList.remove("hidden");
+
+                populateAddressDropdown(user.user_id);
+              }
+
+              break;
+
+            case "manufacturer":
+              document
+                .getElementById("manufacturer-page")
+                .classList.remove("hidden");
+
+              // --- MODIFIED: Fetch data, then render the specific viewType ---
+
+              // viewType will be 'pending', 'design_selected', etc.
+
+              // The default (e.g., from login) will be 'customize', so we default to 'pending'
+
+              const mfrView = [
+                "pending",
+                "design_selected",
+                "awaiting_customer_selection",
+                "approved_work",
+              ].includes(viewType)
+                ? viewType
+                : "pending";
+
+              fetchManufacturerRequests(mfrView); // Pass the filter to the fetch function
+
+              break;
+
+            case "admin":
+              document.getElementById("admin-page").classList.remove("hidden");
+
+              fetchAdminRequests();
+
+              fetchAdminUsers();
+
+              break;
+          }
+        } else {
+          appContentContainer.classList.remove("hidden");
+
+          document.getElementById("customer-page").classList.remove("hidden");
+
+          customizationSection.classList.remove("hidden");
+
+          document
+            .getElementById("address-select-container")
+            .classList.add("hidden");
+        }
+
+        updateHeader(user);
+      }
+
+      /**
+
+         * --- MODIFIED ---
+
+         * This function is now the main entry point for ALL navigation.
+
+         * It correctly loads the user from storage before calling renderPage.
+
+         */
+
+      function renderAppContent(pageName = "customer", viewType = "customize") {
+        const storedUser = loadCurrentUser();
+
+        if (storedUser) {
+          if (
+            pageName === "about" ||
+            pageName === "help" ||
+            pageName === "settings"
+          ) {
+            renderPage(pageName, storedUser);
+          } else {
+            // This now handles customer, manufacturer, and admin roles correctly
+
+            renderPage(storedUser.role, storedUser, viewType);
+          }
+        } else {
+          if (pageName === "settings") {
+            showMessage("Please log in to access your settings.");
+
+            selectLoginRole("customer");
+
+            return;
+          }
+
+          renderPage(
+            pageName === "about" || pageName === "help" ? pageName : "customer",
+            null,
+            viewType
+          );
+        }
+
+        hideSidebar();
+      }
+
+      /**
+
+         * --- MODIFIED ---
+
+         * Now controls the visibility of sidebar links based on user role.
+
+         */
+
+      function updateHeader(user) {
+        // Get all role-specific nav links
+
+        const customerNavLinks = document.querySelectorAll(".customer-nav");
+
+        const mfrNavLinks = document.querySelectorAll(".mfr-nav");
+
+        if (user) {
+          // --- User is logged in ---
+
+          userIdDisplay.textContent = `User: ${user.email} | Role: ${
+            user.role.charAt(0).toUpperCase() + user.role.slice(1)
+          }`;
+
+          sidebarUserId.textContent = userIdDisplay.textContent;
+
+          userNav.classList.remove("hidden");
+
+          sidebarUserNav.classList.remove("hidden");
+
+          sidebarAuthLinks.classList.add("hidden");
+
+          settingsLink.classList.remove("hidden");
+
+          if (user.role === "manufacturer") {
+            customerNavLinks.forEach((link) => link.classList.add("hidden"));
+
+            mfrNavLinks.forEach((link) => link.classList.remove("hidden"));
+          } else if (user.role === "customer") {
+            customerNavLinks.forEach((link) => link.classList.remove("hidden"));
+
+            mfrNavLinks.forEach((link) => link.classList.add("hidden"));
+          } else if (user.role === "admin") {
+            // Admins see neither customer nor mfr links
+
+            customerNavLinks.forEach((link) => link.classList.add("hidden"));
+
+            mfrNavLinks.forEach((link) => link.classList.add("hidden"));
+          }
+        } else {
+          // --- User is logged out ---
+
+          userNav.classList.add("hidden");
+
+          sidebarUserNav.classList.add("hidden");
+
+          sidebarAuthLinks.classList.remove("hidden");
+
+          settingsLink.classList.add("hidden");
+
+          // Show customer links by default for logged-out users
+
+          customerNavLinks.forEach((link) => link.classList.remove("hidden"));
+
+          mfrNavLinks.forEach((link) => link.classList.add("hidden"));
+        }
+      }
+
+      // --- Auth Functions (unchanged) ---
+
+      function toggleLoginDropdown() {
+        isDropdownClicked = !isDropdownClicked;
+
+        const dropdown = document.getElementById("login-dropdown");
+
+        if (isDropdownClicked) {
+          dropdown.classList.remove("hidden");
+        } else {
+          dropdown.classList.add("hidden");
+        }
+      }
+
+      function selectLoginRole(role) {
+        document.getElementById("login-dropdown").classList.add("hidden");
+
+        isDropdownClicked = false;
+
+        loginPagesSection.classList.remove("hidden");
+
+        appContentContainer.classList.add("hidden");
+
+        customerLoginForm.classList.add("hidden");
+
+        manufacturerLoginForm.classList.add("hidden");
+
+        adminLoginForm.classList.add("hidden");
+
+        signupForm.classList.add("hidden");
+
+        document.getElementById("auth-heading").textContent = `Login as ${
+          role.charAt(0).toUpperCase() + role.slice(1)
+        }`;
+
+        if (role === "customer") customerLoginForm.classList.remove("hidden");
+
+        if (role === "manufacturer")
+          manufacturerLoginForm.classList.remove("hidden");
+
+        if (role === "admin") adminLoginForm.classList.remove("hidden");
+
+        hideSidebar();
+      }
+
+      function toggleAuthForms(formToShow) {
+        document.getElementById("login-dropdown").classList.add("hidden");
+
+        isDropdownClicked = false;
+
+        loginPagesSection.classList.remove("hidden");
+
+        appContentContainer.classList.add("hidden");
+
+        customerLoginForm.classList.add("hidden");
+
+        manufacturerLoginForm.classList.add("hidden");
+
+        adminLoginForm.classList.add("hidden");
+
+        signupForm.classList.add("hidden");
+
+        document.getElementById("auth-heading").textContent =
+          formToShow === "login" ? "Choose Your Role" : "Create Account";
+
+        if (formToShow === "login") {
+          customerLoginForm.classList.remove("hidden");
+        } else {
+          signupForm.classList.remove("hidden");
+        }
+
+        hideSidebar();
+      }
+
+      function handleLogin(e, role) {
+        e.preventDefault();
+
+        const emailField = e.target.querySelector('input[type="email"]');
+
+        const passwordField = e.target.querySelector('input[type="password"]');
+
+        const email = emailField ? emailField.value.trim().toLowerCase() : "";
+
+        const password = passwordField ? passwordField.value.trim() : "";
+
+        let gstin = null;
+
+        let employeeId = null;
+
+        if (role === "manufacturer") {
+          gstin =
+            e.target.querySelector("#manufacturer-login-gstin")?.value.trim() ||
+            null;
+        } else if (role === "admin") {
+          employeeId =
+            e.target.querySelector("#admin-login-employeeid")?.value.trim() ||
+            null;
+        }
+
+        if (!email || !password) {
+          showMessage("Email and password are required.");
+
+          return;
+        }
+
+        if (role === "manufacturer" && !gstin) {
+          showMessage("GSTIN is required for Manufacturer login.");
+
+          return;
+        }
+
+        if (role === "admin" && !employeeId) {
+          showMessage("Employee ID is required for Admin login.");
+
+          return;
+        }
+
+        loginPagesSection.classList.add("hidden");
+
+        try {
+          const body = { email, password, role };
+
+          if (gstin) body.gstin = gstin;
+
+          if (employeeId) body.employeeId = employeeId;
+
+          fetch(`${API_BASE_URL}/login`, {
+            method: "POST",
+
+            headers: { "Content-Type": "application/json" },
+
+            body: JSON.stringify(body),
+          })
+            .then(handleApiResponse)
+
+            .then((data) => {
+              localStorage.setItem("currentUser", JSON.stringify(data.user));
+
+              renderPage(data.user.role, data.user);
+
+              showMessage(`Logged in as ${email}. Welcome!`);
+            })
+
+            .catch((error) => {
+              loginPagesSection.classList.remove("hidden");
+
+              console.error("Login error:", error);
+
+              showMessage(
+                error.message ||
+                  "Login failed. Please check your credentials and role-specific ID."
+              );
+
+              selectLoginRole(role);
+            });
+        } catch (error) {
+          loginPagesSection.classList.remove("hidden");
+
+          showMessage("A synchronous error occurred. Check console.");
+
+          selectLoginRole(role);
+        }
+      }
+
+      function handleSignup(e) {
+        e.preventDefault();
+
+        if (
+          e.target.querySelector("#signup-password").value.trim() !==
+          DEMO_PASSWORD
+        ) {
+          showMessage(`Password must be '${DEMO_PASSWORD}' for this demo.`);
+          return;
+        }
+
+        if (!e.target.querySelector("#terms-of-service").checked) {
+          showMessage("You must agree to the Terms of Service.");
+          return;
+        }
+
+        const dateOfBirth =
+          document.getElementById("date-of-birth")?.value || null;
+
+        const formData = {
+          email: e.target
+            .querySelector("#signup-email")
+            .value.trim()
+            .toLowerCase(),
+
+          password: e.target.querySelector("#signup-password").value.trim(),
+
+          role: e.target.querySelector("#signup-role").value,
+
+          firstName: e.target.querySelector("#first-name").value,
+
+          lastName: e.target.querySelector("#last-name").value,
+
+          phoneNumber: e.target.querySelector("#phone-number").value,
+
+          dateOfBirth: dateOfBirth,
+
+          gstin: e.target.querySelector("#signup-gstin")?.value.trim() || null,
+
+          employeeId:
+            e.target.querySelector("#signup-employeeid")?.value.trim() || null,
+        };
+
+        fetch(`${API_BASE_URL}/signup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        })
+          .then(handleApiResponse)
+
+          .then((data) => {
+            showMessage(data.message);
+
+            toggleAuthForms("login");
+          })
+
+          .catch((error) => {
+            showMessage(error.message || "Signup failed. Please try again.");
+          });
+      }
+
+      // --- Other Functions ---
+
+      function handleSignupRoleChange() {
+        const selectedRole = signupRoleSelect.value;
+
+        if (gstinContainer) gstinContainer.classList.add("hidden");
+
+        const signupGstin = document.getElementById("signup-gstin");
+
+        if (signupGstin) signupGstin.removeAttribute("required");
+
+        if (employeeIdContainer) employeeIdContainer.classList.add("hidden");
+
+        const signupEmployeeId = document.getElementById("signup-employeeid");
+
+        if (signupEmployeeId) signupEmployeeId.removeAttribute("required");
+
+        if (selectedRole === "manufacturer") {
+          if (gstinContainer) gstinContainer.classList.remove("hidden");
+
+          if (signupGstin) signupGstin.setAttribute("required", "true");
+        } else if (selectedRole === "admin") {
+          if (employeeIdContainer)
+            employeeIdContainer.classList.remove("hidden");
+
+          if (signupEmployeeId)
+            signupEmployeeId.setAttribute("required", "true");
+        }
+      }
+
+      function handleMaterialChange() {
+        const selectedMaterial = materialSelect.value;
+
+        const subtypes = materialSubtypes[selectedMaterial];
+
+        const subMaterialSelect = document.getElementById("sub-material");
+
+        if (!subMaterialSelect) return;
+
+        subMaterialSelect.innerHTML =
+          '<option value="" disabled selected>Select a Sub-type</option>';
+
+        if (subtypes) {
+          if (subMaterialContainer)
+            subMaterialContainer.classList.remove("hidden");
+
+          subtypes.forEach((subType) => {
+            const option = document.createElement("option");
+
+            option.value = subType.toLowerCase();
+
+            option.textContent = subType;
+
+            subMaterialSelect.appendChild(option);
+          });
+        } else {
+          if (subMaterialContainer)
+            subMaterialContainer.classList.add("hidden");
+        }
+      }
+
+      /**
+
+         * --- MODIFIED ---
+
+         * Added 'quantity' to the newRequest object.
+
+         */
+
+      function handleTrophySubmit(e) {
+        e.preventDefault();
+
+        const storedUser = loadCurrentUser();
+
+        if (!storedUser || storedUser.role !== "customer") {
+          showMessage("Please log in as a customer to get a quotation.");
+
+          selectLoginRole("customer");
+
+          return;
+        }
+
+        const materialSelectEl = e.target.querySelector("#material");
+
+        const subMaterialInput = e.target.querySelector("#sub-material");
+
+        const newRequest = {
+          userId: storedUser.user_id,
+
+          material: materialSelectEl ? materialSelectEl.value : null,
+
+          subMaterial: subMaterialInput ? subMaterialInput.value : null,
+
+          dimensions: e.target.querySelector("#dimensions").value,
+
+          engravingText: e.target.querySelector("#engraving-text").value,
+
+          purpose: e.target.querySelector("#purpose-text").value.trim() || null,
+
+          // *** FIX: Re-added quantity ***
+
+          quantity: e.target.querySelector("#quantity").value || 1,
+
+          selected_address_id: document.getElementById("address-select").value,
+        };
+
+        if (
+          !newRequest.material ||
+          !newRequest.dimensions ||
+          !newRequest.engravingText
+        ) {
+          showMessage(
+            "Please fill all required fields (Material, Dimensions, Engraving Text)."
+          );
+
+          return;
+        }
+
+        if (!newRequest.selected_address_id) {
+          showMessage("Please select a shipping address.");
+
+          return;
+        }
+
+        fetch(`${API_BASE_URL}/requests`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newRequest),
+        })
+          .then(handleApiResponse)
+
+          .then((data) => {
+            showMessage("Your quotation request has been submitted!");
+
+            e.target.reset();
+
+            document
+              .getElementById("sub-material-container")
+              .classList.add("hidden");
+
+            document
+              .getElementById("address-select-container")
+              .classList.add("hidden");
+
+            populateAddressDropdown(storedUser.user_id);
+          })
+
+          .catch((error) => {
+            showMessage(error.message || "Network error submitting request.");
+          });
+      }
+
+      // --- CUSTOMER QUOTATION FUNCTIONS ---
+
+      function fetchCustomerQuotations(currentUserId) {
+        quotationList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">Loading quotations...</p>`;
+
+        fetch(`${API_BASE_URL}/requests/customer/${currentUserId}`)
+          .then(handleApiResponse)
+
+          .then((data) => {
+            const customerRequests = data.requests;
+
+            quotationList.innerHTML = "";
+
+            if (customerRequests && customerRequests.length > 0) {
+              customerRequests.sort((a, b) => b.timestamp - a.timestamp);
+
+              customerRequests.forEach((item) => {
+                let actions = "";
+
+                let statusColor = "text-gray-500";
+
+                let statusText =
+                  item.status.charAt(0).toUpperCase() + item.status.slice(1);
+
+                let subMaterialText = item.sub_material
+                  ? `<p class="text-sm text-gray-700 dark:text-gray-300">Sub-type: ${item.sub_material}</p>`
+                  : "";
+
+                let purposeText = item.purpose
+                  ? `<p class="text-sm text-gray-700 dark:text-gray-300">Purpose: "${item.purpose}"</p>`
+                  : "";
+
+                let addressText = "No address selected.";
+
+                if (item.address_line_1) {
+                  addressText = `${item.address_line_1}, ${item.city}, ${item.state} ${item.zip_code}`;
+                }
+
+                let selectedDesignHtml = "";
+
+                if (item.selected_design_image_url) {
+                  selectedDesignHtml = `
+
+                                    <div class="mt-2">
+
+                                        <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Your Selected Design:</p>
+
+                                        <img src="${item.selected_design_image_url}" alt="Selected Design" class="w-24 h-24 object-cover rounded-lg mt-1 border dark:border-gray-600">
+
+                                    </div>
+
+                                `;
+                }
+
+                switch (item.status) {
+                  case "pending":
+                    statusColor = "text-gray-500 dark:text-gray-400";
+
+                    statusText =
+                      "Waiting for manufacturer to upload designs...";
+
+                    break;
+
+                  case "awaiting_customer_selection":
+                    statusColor = "text-yellow-600 dark:text-yellow-400";
+
+                    statusText = "Action Required: Please select a design.";
+
+                    actions = `<div class="mt-4">
+
+                                        <button class="show-designs-btn bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-blue-600 transition duration-200" data-id="${item.id}">
+
+                                            View & Select Designs
+
+                                        </button>
+
+                                    </div>`;
+
+                    break;
+
+                  case "design_selected":
+                    statusColor = "text-blue-600 dark:text-blue-400";
+
+                    statusText =
+                      "Design Selected! Waiting for final quote from manufacturer.";
+
+                    break;
+
+                  case "quoted":
+                    actions = `<div class="mt-4 flex gap-2">
+
+                                        <button class="approve-quote-btn bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-green-600 transition duration-200" data-id="${item.id}">Accept</button>
+
+                                        <button class="decline-quote-btn bg-red-500 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-red-600 transition duration-200" data-id="${item.id}">Decline</button>
+
+                                    </div>`;
+
+                    statusColor = "text-blue-600 dark:text-blue-400";
+
+                    statusText = `Quoted: ₹${item.price}`;
+
+                    break;
+
+                  case "approved":
+
+                  case "completed":
+                    statusColor = "text-green-600 dark:text-green-400";
+
+                    break;
+
+                  case "in-production":
+                    statusColor = "text-yellow-600 dark:text-yellow-400";
+
+                    break;
+
+                  case "shipped":
+                    statusColor = "text-purple-600 dark:text-purple-400";
+
+                    break;
+                }
+
+                quotationList.innerHTML += `
+
+                                <div class="p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 dark:bg-gray-700 dark:border-gray-600">
+
+                                    <h4 class="font-bold text-lg text-gold">Request for ${
+                                      item.material
+                                    } trophy</h4>
+
+                                    ${subMaterialText}
+
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">Dimensions: ${
+                                      item.dimensions
+                                    }</p>
+
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">Quantity: ${
+                                      item.quantity || 1
+                                    }</p>
+
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">Engraving: "${
+                                      item.engraving_text
+                                    }"</p>
+
+                                    ${purposeText}
+
+                                    <p class="text-sm text-gray-700 dark:text-gray-300 mt-2"><b>Shipping Address:</b> ${addressText}</p>
+
+                                    ${selectedDesignHtml}
+
+                                    <p class="text-sm font-semibold ${statusColor} mt-2">Status: ${statusText}</p>
+
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Submitted on: ${new Date(
+                                      parseInt(item.timestamp)
+                                    ).toLocaleString()}</p>
+
+                                    ${actions}
+
+                                </div>
+
+                            `;
+              });
+            } else {
+              quotationList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">No quotations found. Submit a request to see results.</p>`;
+            }
+          })
+
+          .catch((error) => {
+            console.error("Error fetching quotations:", error);
+
+            showMessage("Failed to connect to the server to fetch quotations.");
+
+            quotationList.innerHTML = `<p class="text-center text-red-500 dark:text-red-400">Failed to load quotations.</p>`;
+          });
+      }
+
+      // --- MANUFACTURER FUNCTIONS (MODIFIED) ---
+
+      /**
+
+         * --- MODIFIED ---
+
+         * Fetches all requests, stores them globally, and renders the specified filter.
+
+         */
+
+      function fetchManufacturerRequests(filter = "pending") {
+        // Default to 'pending'
+
+        manufacturerRequestsList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">Loading new requests...</p>`;
+
+        fetch(`${API_BASE_URL}/requests/manufacturer`)
+          .then(handleApiResponse)
+
+          .then((data) => {
+            allManufacturerRequests = data.requests || []; // Store data globally
+
+            renderManufacturerDashboard(filter); // Render the tab we passed in
+          })
+
+          .catch((error) => {
+            console.error("Error fetching manufacturer requests:", error);
+
+            allManufacturerRequests = []; // Clear data on error
+
+            manufacturerRequestsList.innerHTML = `<p class="text-center text-red-500 dark:text-red-400">Failed to load requests from server.</p>`;
+          });
+      }
+
+      /**
+
+         * --- MODIFIED ---
+
+         * Renders the manufacturer dashboard based on a filter.
+
+         * Reads from the global `allManufacturerRequests` variable.
+
+         * Updates the main heading.
+
+         */
+
+      function renderManufacturerDashboard(filter) {
+        manufacturerRequestsList.innerHTML = ""; // Clear the list
+
+        let requests;
+
+        let headingText = "Manufacturer Dashboard";
+
+        // Filter the requests based on the selected tab
+
+        if (filter === "pending") {
+          requests = allManufacturerRequests.filter(
+            (r) => r.status === "pending"
+          );
+
+          headingText = "New Requests";
+        } else if (filter === "design_selected") {
+          requests = allManufacturerRequests.filter(
+            (r) => r.status === "design_selected"
+          );
+
+          headingText = "Ready for Pricing";
+        } else if (filter === "awaiting_customer_selection") {
+          requests = allManufacturerRequests.filter(
+            (r) => r.status === "awaiting_customer_selection"
+          );
+
+          headingText = "Uploaded (Waiting for Customer)";
+        } else if (filter === "approved_work") {
+          requests = allManufacturerRequests.filter((r) =>
+            ["approved", "in-production", "shipped", "completed"].includes(
+              r.status
+            )
+          );
+
+          headingText = "Approved & In-Progress";
+        } else {
+          requests = allManufacturerRequests; // Fallback
+        }
+
+        // Update the main heading
+
+        if (manufacturerHeading) {
+          manufacturerHeading.textContent = headingText;
+        }
+
+        if (requests && requests.length > 0) {
+          // This rendering logic is the same as before
+
+          requests.forEach((item) => {
+            let actions = "";
+
+            let subMaterialText = item.sub_material
+              ? `<p class="text-sm text-gray-700 dark:text-gray-300">Sub-type: ${item.sub_material}</p>`
+              : "";
+
+            let priceText = item.price
+              ? `<p class="text-sm text-gray-700 font-bold dark:text-gray-300">Quoted Price: ₹${item.price}</p>`
+              : "";
+
+            let purposeText = item.purpose
+              ? `<p class="text-sm text-gray-700 dark:text-gray-300">Purpose: "${item.purpose}"</p>`
+              : "";
+
+            let selectedDesignHtml = "";
+
+            if (item.selected_design_image_url) {
+              selectedDesignHtml = `
+
+                            <div class="mt-2">
+
+                                <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Customer Selected Design:</p>
+
+                                <img src="${item.selected_design_image_url}" alt="Selected Design" class="w-24 h-24 object-cover rounded-lg mt-1 border dark:border-gray-600">
+
+                            </div>
+
+                        `;
+            }
+
+            switch (item.status) {
+              case "pending":
+                actions = `<form class="mt-4 space-y-3 upload-design-form" data-quote-id="${item.id}">
+
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-400">Upload Design Mockups (Max 5):</label>
+
+                                <input type="file" name="designs" required multiple accept="image/*" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+
+                                <button type="submit" class="btn-primary py-2 px-4 rounded-full text-sm font-semibold">Upload Designs</button>
+
+                            </form>`;
+
+                break;
+
+              case "awaiting_customer_selection":
+                actions = `<p class="mt-4 text-sm font-semibold text-yellow-600 dark:text-yellow-400">Waiting for customer to select a design...</p>`;
+
+                break;
+
+              case "design_selected":
+                actions = `<form class="mt-4 space-y-3 submit-quote-form" data-quote-id="${item.id}">
+
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-400">Customer has selected a design. Submit your price:</label>
+
+                                <div class="flex flex-col gap-2">
+
+                                    <input type="number" name="price" placeholder="Enter Price (₹)" required class="flex-1 rounded-md border-gray-300 shadow-sm p-2 text-sm">
+
+                                </div>
+
+                                <button type="submit" class="btn-primary py-2 px-4 rounded-full text-sm font-semibold">Submit Quote</button>
+
+                            </form>`;
+
+                break;
+
+              case "approved":
+
+              case "in-production":
+
+              case "shipped":
+
+              case "completed":
+                actions = `<div class="mt-4">
+
+                                <label for="status-update-${
+                                  item.id
+                                }" class="block text-sm font-medium text-gray-700 dark:text-gray-400">Update Status:</label>
+
+                                <select class="status-update-select mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm" data-id="${
+                                  item.id
+                                }">
+
+                                    <option value="approved" ${
+                                      item.status === "approved"
+                                        ? "selected"
+                                        : ""
+                                    }>Approved/Received</option>
+
+                                    <option value="in-production" ${
+                                      item.status === "in-production"
+                                        ? "selected"
+                                        : ""
+                                    }>In Production</option>
+
+                                    <option value="shipped" ${
+                                      item.status === "shipped"
+                                        ? "selected"
+                                        : ""
+                                    }>Shipped</option>
+
+                                    <option value="completed" ${
+                                      item.status === "completed"
+                                        ? "selected"
+                                        : ""
+                                    }>Completed</option>
+
+                                </select>
+
+                            </div>`;
+
+                break;
+            }
+
+            let addressText = "No address provided.";
+
+            if (item.address_line_1) {
+              addressText = `${item.address_line_1}, ${
+                item.address_line_2 || ""
+              } ${item.city}, ${item.state} ${item.zip_code}`;
+            }
+
+            const customerInfo = `
+
+                        <p class="text-sm font-semibold text-gray-800 mt-2 border-t pt-2 dark:text-gray-200 dark:border-gray-600">Customer Info:</p>
+
+                        <p class="text-xs text-gray-700 dark:text-gray-300">Name: ${
+                          item.first_name
+                        } ${item.last_name || ""}</p>
+
+                        <p class="text-xs text-gray-700 dark:text-gray-300">Phone: ${
+                          item.phone_number || "N/A"
+                        }</p>
+
+                        <p class="text-xs text-gray-700 dark:text-gray-300">Address: ${addressText}</p>
+
+                    `;
+
+            manufacturerRequestsList.innerHTML += `
+
+                        <div class="p-4 bg-gray-50 rounded-lg shadow-sm border border-gray-200 dark:bg-gray-700 dark:border-gray-600">
+
+                            <h4 class="font-bold text-lg text-gold">Request ID: ${
+                              item.id
+                            }</h4>
+
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Material: ${
+                              item.material
+                            }</p>
+
+                            ${subMaterialText}
+
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Engraving: "${
+                              item.engraving_text
+                            }"</p>
+
+                            ${purposeText}
+
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Dimensions: ${
+                              item.dimensions
+                            }</p>
+
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Quantity: ${
+                              item.quantity || 1
+                            }</p>
+
+                            ${priceText}
+
+                            ${selectedDesignHtml}
+
+                            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mt-2">Status: ${
+                              item.status.charAt(0).toUpperCase() +
+                              item.status.slice(1)
+                            }</p>
+
+                            ${customerInfo}
+
+                            ${actions}
+
+                        </div>
+
+                    `;
+          });
+        } else {
+          let message = "No requests found for this filter.";
+
+          if (filter === "pending") message = "No new requests at this time.";
+
+          if (filter === "design_selected")
+            message = "No requests are currently waiting for a price.";
+
+          if (filter === "awaiting_customer_selection")
+            message =
+              "No requests are currently waiting for customer selection.";
+
+          if (filter === "approved_work") message = "No approved jobs found.";
+
+          manufacturerRequestsList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">${message}</p>`;
+        }
+      }
+
+      // --- ADMIN FUNCTIONS (unchanged) ---
+
+      function fetchAdminRequests() {
+        adminRequestsList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">Loading all requests...</p>`;
+
+        fetch(`${API_BASE_URL}/admin/requests`)
+          .then(handleApiResponse)
+
+          .then((data) => {
+            const requests = data.requests;
+
+            if (requests && requests.length > 0) {
+              let tableHTML = `<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"><thead><tr class="bg-gray-50 dark:bg-gray-800"><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">ID</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Details</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">User/Role</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Status</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Price</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Actions</th></tr></thead><tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-700 dark:divide-gray-600">`;
+
+              requests.forEach((item) => {
+                const priceDisplay = item.price ? `₹${item.price}` : "N/A";
+
+                const statusColor =
+                  item.status === "approved"
+                    ? "text-green-600"
+                    : item.status === "quoted"
+                    ? "text-blue-600"
+                    : "text-gray-500";
+
+                let purposeText = item.purpose
+                  ? `Purpose: ${item.purpose.substring(0, 20)}...`
+                  : "";
+
+                tableHTML += `<tr><td class="px-3 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">${
+                  item.id
+                }</td><td class="px-3 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300"><span class="font-semibold">${
+                  item.material
+                } (${
+                  item.dimensions
+                })</span><br><span class="text-xs italic truncate">${purposeText}</span></td><td class="px-3 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${
+                  item.user_email
+                }<br><span class="text-xs font-bold text-gold">(${
+                  item.user_role
+                })</span></td><td class="px-3 py-3 whitespace-nowrap text-sm font-semibold ${statusColor}">${
+                  item.status.charAt(0).toUpperCase() + item.status.slice(1)
+                }</td><td class="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">${priceDisplay}</td><td class="px-3 py-3 whitespace-nowrap text-right text-sm font-medium"><button class="delete-request-btn text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-600" data-id="${
+                  item.id
+                }">Delete</button></td></tr>`;
+              });
+
+              tableHTML += `</tbody></table></div>`;
+
+              adminRequestsList.innerHTML = tableHTML;
+            } else {
+              adminRequestsList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">No quotation requests found in the system.</p>`;
+            }
+          })
+
+          .catch((error) => {
+            console.error("Error fetching admin requests:", error);
+
+            adminRequestsList.innerHTML = `<p class="text-center text-red-500 dark:text-red-400">Failed to load requests: ${error.message}</p>`;
+          });
+      }
+
+      function fetchAdminUsers() {
+        adminUsersList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">Loading all users...</p>`;
+
+        fetch(`${API_BASE_URL}/admin/users`)
+          .then(handleApiResponse)
+
+          .then((data) => {
+            const users = data.users;
+
+            if (users && users.length > 0) {
+              let tableHTML = `<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"><thead><tr class="bg-gray-50 dark:bg-gray-800"><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Email</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Name/Role</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">ID/GSTIN</th><th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Actions</th></tr></thead><tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-700 dark:divide-gray-600">`;
+
+              users.forEach((item) => {
+                const name = `${item.first_name || ""} ${item.last_name || ""}`;
+
+                let identifier = "N/A";
+
+                if (item.role === "manufacturer") identifier = item.gstin;
+
+                if (item.role === "admin") identifier = item.employee_id;
+
+                tableHTML += `<tr><td class="px-3 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">${
+                  item.email
+                }</td><td class="px-3 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${
+                  name.trim() || "N/A"
+                }<br><span class="text-xs font-bold text-gold">(${
+                  item.role.charAt(0).toUpperCase() + item.role.slice(1)
+                })</span></td><td class="px-3 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${identifier}</td><td class="px-3 py-3 whitespace-nowrap text-right text-sm font-medium"><button class="delete-user-btn text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-600" data-id="${
+                  item.user_id
+                }" data-email="${item.email}">Delete</button></td></tr>`;
+              });
+
+              tableHTML += `</tbody></table></div>`;
+
+              adminUsersList.innerHTML = tableHTML;
+            } else {
+              adminUsersList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">No users found in the system.</p>`;
+            }
+          })
+
+          .catch((error) => {
+            console.error("Error fetching admin users:", error);
+
+            adminUsersList.innerHTML = `<p class="text-center text-red-500 dark:text-red-400">Failed to load users: ${error.message}</p>`;
+          });
+      }
+
+      async function deleteAdminRequest(id) {
+        if (
+          !confirm(
+            `Are you sure you want to delete Quotation Request ID ${id}? This action is permanent.`
+          )
+        )
+          return;
+
+        try {
+          const data = await handleApiResponse(
+            await fetch(`${API_BASE_URL}/requests/${id}`, { method: "DELETE" })
+          );
+
+          showMessage(data.message);
+
+          fetchAdminRequests();
+        } catch (error) {
+          showMessage(error.message || "Failed to delete request.");
+        }
+      }
+
+      async function deleteAdminUser(userId, userEmail) {
+        if (
+          !confirm(
+            `WARNING: Are you sure you want to delete the user '${userEmail}'? This will delete ALL associated data (requests, details). This action is permanent.`
+          )
+        )
+          return;
+
+        try {
+          const data = await handleApiResponse(
+            await fetch(`${API_BASE_URL}/users/${userId}`, { method: "DELETE" })
+          );
+
+          showMessage(data.message);
+
+          fetchAdminUsers();
+        } catch (error) {
+          showMessage(error.message || "Failed to delete user.");
+        }
+      }
+
+      // --- Shared Action Functions (unchanged) ---
+
+      async function approveQuote(requestId) {
+        await updateQuoteStatus(requestId, "approved");
+      }
+
+      async function declineQuote(requestId) {
+        await updateQuoteStatus(requestId, "declined");
+      }
+
+      function submitQuote(event, requestId) {
+        event.preventDefault();
+
+        const price = event.target.querySelector('input[name="price"]').value;
+
+        if (!price || price <= 0) {
+          showMessage("Please enter a valid price.");
+
+          return;
+        }
+
+        updateQuoteStatus(requestId, "quoted", price);
+      }
+
+      function updateOrderStatus(requestId, newStatus) {
+        updateQuoteStatus(requestId, newStatus);
+      }
+
+      async function updateQuoteStatus(requestId, status, price = null) {
+        try {
+          const body = { status };
+
+          if (price) body.price = price;
+
+          const data = await handleApiResponse(
+            await fetch(`${API_BASE_URL}/requests/${requestId}/status`, {
+              method: "PUT",
+
+              headers: { "Content-Type": "application/json" },
+
+              body: JSON.stringify(body),
+            })
+          );
+
+          showMessage(data.message);
+
+          const storedUser = loadCurrentUser();
+
+          if (storedUser) {
+            if (storedUser.role === "customer")
+              fetchCustomerQuotations(storedUser.user_id);
+
+            if (storedUser.role === "manufacturer")
+              fetchManufacturerRequests(status); // Re-fetch all data and render current tab
+
+            if (storedUser.role === "admin") fetchAdminRequests();
+          }
+        } catch (error) {
+          showMessage(error.message);
+        }
+      }
+
+      // --- Settings/Address Functions (unchanged) ---
+
+      function handleUserUpdate(e) {
+        e.preventDefault();
+
+        const storedUser = loadCurrentUser();
+
+        if (!storedUser) {
+          showMessage("Not logged in.");
+          return;
+        }
+
+        const updatedData = {
+          first_name: document
+            .getElementById("settings-first-name")
+            .value.trim(),
+
+          last_name: document.getElementById("settings-last-name").value.trim(),
+
+          phone_number: document.getElementById("settings-phone").value.trim(),
+
+          date_of_birth: document.getElementById("settings-dob").value || null,
+
+          role: storedUser.role,
+        };
+
+        if (storedUser.role === "manufacturer") {
+          updatedData.gstin = document
+            .getElementById("settings-gstin")
+            .value.trim();
+
+          updatedData.address =
+            document.getElementById("settings-address").value.trim() || null;
+        } else if (storedUser.role === "admin") {
+          updatedData.employee_id = document
+            .getElementById("settings-employeeid")
+            .value.trim();
+
+          delete updatedData.date_of_birth;
+        }
+
+        fetch(`${API_BASE_URL}/users/${storedUser.user_id}`, {
+          method: "PUT",
+
+          headers: { "Content-Type": "application/json" },
+
+          body: JSON.stringify(updatedData),
+        })
+          .then(handleApiResponse)
+
+          .then((data) => {
+            localStorage.setItem(
+              "currentUser",
+              JSON.stringify({ ...storedUser, ...updatedData })
+            );
+
+            showMessage(data.message);
+
+            fetchUserDetails(storedUser.user_id, storedUser.role);
+          })
+
+          .catch((error) => {
+            console.error("Error updating user details:", error);
+
+            showMessage(error.message || "Failed to update details.");
+          });
+      }
+
+      function fetchUserDetails(id, role) {
+        if (!id || typeof id !== "string" || !id.startsWith("user-")) {
+          const errorMsg = `Error: Invalid or missing User ID ('${id}') passed to fetchUserDetails. Cannot load settings.`;
+
+          console.error(errorMsg);
+          showMessage(errorMsg);
+          return;
+        }
+
+        if (document.getElementById("settings-gstin-container"))
+          document
+            .getElementById("settings-gstin-container")
+            .classList.add("hidden");
+
+        if (document.getElementById("settings-employeeid-container"))
+          document
+            .getElementById("settings-employeeid-container")
+            .classList.add("hidden");
+
+        const dobContainer = document
+          .getElementById("settings-dob")
+          ?.closest("div");
+
+        if (dobContainer) dobContainer.classList.remove("hidden");
+
+        const addressContainer = document.getElementById(
+          "settings-address-container"
+        );
+
+        if (addressContainer) addressContainer.classList.add("hidden");
+
+        fetch(`${API_BASE_URL}/users/${id}`)
+          .then((response) => {
+            if (!response.ok) {
+              return response.json().then((errData) => {
+                throw new Error(
+                  errData.message || `Server error: ${response.status}`
+                );
+              });
+            }
+
+            return response.json();
+          })
+
+          .then((data) => {
+            const user = data.user;
+
+            document.getElementById("settings-first-name").value =
+              user.first_name || "";
+
+            document.getElementById("settings-last-name").value =
+              user.last_name || "";
+
+            document.getElementById("settings-phone").value =
+              user.phone_number || "";
+
+            const settingsDob = document.getElementById("settings-dob");
+
+            if (settingsDob)
+              settingsDob.value = formatDateForInput(user.date_of_birth) || "";
+
+            if (role === "manufacturer") {
+              if (document.getElementById("settings-gstin-container"))
+                document
+                  .getElementById("settings-gstin-container")
+                  .classList.remove("hidden");
+
+              document.getElementById("settings-gstin").value =
+                user.gstin || "";
+
+              if (addressContainer) addressContainer.classList.remove("hidden");
+
+              document.getElementById("settings-address").value =
+                user.address || "";
+            } else if (role === "admin") {
+              if (document.getElementById("settings-employeeid-container"))
+                document
+                  .getElementById("settings-employeeid-container")
+                  .classList.remove("hidden");
+
+              document.getElementById("settings-employeeid").value =
+                user.employee_id || "";
+
+              if (dobContainer) dobContainer.classList.add("hidden");
+            }
+          })
+
+          .catch((error) => {
+            console.error("Error fetching user details:", error);
+
+            showMessage(
+              "Failed to load user details: " +
+                (error.message || "Network Error")
+            );
+          });
+      }
+
+      function showAddressModal() {
+        addressModal.classList.remove("hidden");
+      }
+
+      function hideAddressModal() {
+        addressModal.classList.add("hidden");
+        addAddressForm.reset();
+      }
+
+      function fetchCustomerAddresses(currentUserId) {
+        customerAddressList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">Loading addresses...</p>`;
+
+        fetch(`${API_BASE_URL}/addresses/customer/${currentUserId}`)
+          .then(handleApiResponse)
+
+          .then((data) => {
+            const addresses = data.addresses;
+
+            customerAddressList.innerHTML = "";
+
+            if (addresses.length > 0) {
+              addresses.forEach((addr) => {
+                const deleteButton = `<button class="delete-address-btn text-red-500 hover:text-red-700 text-sm ml-4" data-address-id="${addr.id}">Delete</button>`;
+
+                customerAddressList.innerHTML += `
+
+                                <div class="p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600">
+
+                                    <p class="font-bold text-gray-800 dark:text-gray-100">${
+                                      addr.address_line_1
+                                    }</p>
+
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">${
+                                      addr.address_line_2 || ""
+                                    }</p>
+
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">${
+                                      addr.city
+                                    }, ${addr.state} - ${addr.zip_code}</p>
+
+                                    <div class="mt-2"> ${deleteButton} </div>
+
+                                </div>
+
+                            `;
+              });
+            } else {
+              customerAddressList.innerHTML = `<p class="text-center text-gray-500 dark:text-gray-400">No saved addresses.</p>`;
+            }
+          })
+
+          .catch((error) => {
+            console.error("Error fetching addresses:", error);
+
+            customerAddressList.innerHTML = `<p class="text-center text-red-500 dark:text-red-400">Failed to load addresses.</p>`;
+          });
+      }
+
+      function populateAddressDropdown(currentUserId) {
+        const addressSelect = document.getElementById("address-select");
+
+        const addressContainer = document.getElementById(
+          "address-select-container"
+        );
+
+        if (!addressSelect || !addressContainer) return;
+
+        fetch(`${API_BASE_URL}/addresses/customer/${currentUserId}`)
+          .then(handleApiResponse)
+
+          .then((data) => {
+            const addresses = data.addresses;
+
+            addressSelect.innerHTML = "";
+
+            if (addresses && addresses.length > 0) {
+              addressContainer.classList.remove("hidden");
+
+              addressSelect.innerHTML =
+                '<option value="" disabled selected>Select a shipping address...</option>';
+
+              addresses.forEach((addr) => {
+                const option = document.createElement("option");
+
+                option.value = addr.id;
+
+                option.textContent = `${addr.address_line_1}, ${addr.city}, ${addr.state}`;
+
+                addressSelect.appendChild(option);
+              });
+            } else {
+              addressContainer.classList.remove("hidden");
+
+              addressSelect.innerHTML =
+                '<option value="" disabled selected>Please add an address in Settings...</option>';
+            }
+          })
+
+          .catch((error) => {
+            console.error("Error populating address dropdown:", error);
+
+            addressContainer.classList.remove("hidden");
+
+            addressSelect.innerHTML =
+              '<option value="" disabled selected>Error loading addresses</option>';
+          });
+      }
+
+      function handleAddAddress(e) {
+        e.preventDefault();
+
+        const storedUser = loadCurrentUser();
+
+        if (!storedUser || storedUser.role !== "customer") {
+          showMessage("Not authorized.");
+          return;
+        }
+
+        const newAddress = {
+          userId: storedUser.user_id,
+
+          address_line_1: document
+            .getElementById("new-address-line1")
+            .value.trim(),
+
+          address_line_2:
+            document.getElementById("new-address-line2").value.trim() || null,
+
+          city: document.getElementById("new-address-city").value.trim(),
+
+          state: document.getElementById("new-address-state").value.trim(),
+
+          zip_code: document.getElementById("new-address-zip").value.trim(),
+        };
+
+        fetch(`${API_BASE_URL}/addresses`, {
+          method: "POST",
+
+          headers: { "Content-Type": "application/json" },
+
+          body: JSON.stringify(newAddress),
+        })
+          .then(handleApiResponse)
+
+          .then((data) => {
+            showMessage(data.message);
+
+            hideAddressModal();
+
+            fetchCustomerAddresses(storedUser.user_id);
+          })
+
+          .catch((error) => {
+            showMessage(error.message || "Failed to add new address.");
+          });
+      }
+
+      async function deleteAddress(addressId) {
+        const storedUser = loadCurrentUser();
+
+        if (!storedUser || !storedUser.user_id) {
+          showMessage("Not authorized.");
+          return;
+        }
+
+        if (!confirm("Are you sure you want to delete this address?")) return;
+
+        try {
+          const data = await handleApiResponse(
+            await fetch(`${API_BASE_URL}/addresses/${addressId}`, {
+              method: "DELETE",
+            })
+          );
+
+          showMessage(data.message);
+
+          fetchCustomerAddresses(storedUser.user_id);
+        } catch (error) {
+          showMessage(error.message || "Failed to delete address.");
+        }
+      }
+
+      function logoutBtnClickHandler() {
+        localStorage.removeItem("currentUser");
+
+        renderPage("customer", null, "customize");
+
+        showMessage("You have been logged out.");
+
+        updateHeader(null);
+      }
+
+      // --- Design Selection Functions (unchanged) ---
+
+      async function fetchAndShowDesigns(requestId) {
+        designGalleryContainer.innerHTML = `<p id="design-gallery-loading" class="text-center col-span-full p-4">Loading designs...</p>`;
+
+        designModalConfirmBtn.disabled = true;
+
+        currentSelectedDesignId = null;
+
+        designSelectionModal.classList.remove("hidden");
+
+        try {
+          const data = await handleApiResponse(
+            await fetch(`${API_BASE_URL}/requests/${requestId}/designs`)
+          );
+
+          designGalleryContainer.innerHTML = "";
+
+          if (data.designs && data.designs.length > 0) {
+            data.designs.forEach((design) => {
+              const img = document.createElement("img");
+
+              img.src = design.image_url;
+
+              img.alt = "Design Option";
+
+              img.classList.add(
+                "design-gallery-item",
+                "w-full",
+                "h-40",
+                "object-cover",
+                "rounded-lg"
+              );
+
+              img.dataset.designId = design.id;
+
+              designGalleryContainer.appendChild(img);
+            });
+
+            designGalleryContainer.onclick = (e) => {
+              if (e.target.tagName === "IMG") {
+                designGalleryContainer
+                  .querySelectorAll("img")
+                  .forEach((img) => img.classList.remove("selected"));
+
+                e.target.classList.add("selected");
+
+                currentSelectedDesignId = e.target.dataset.designId;
+
+                designModalConfirmBtn.disabled = false;
+              }
+            };
+
+            designModalConfirmBtn.dataset.requestId = requestId;
+          } else {
+            designGalleryContainer.innerHTML = `<p class="text-center col-span-full p-4">The manufacturer has not uploaded any designs for this request yet.</p>`;
+          }
+        } catch (error) {
+          console.error("Error fetching designs:", error);
+
+          designGalleryContainer.innerHTML = `<p class="text-center col-span-full p-4 text-red-500">Error loading designs. Please try again.</p>`;
+        }
+      }
+
+      async function handleDesignSelection(e) {
+        const requestId = e.target.dataset.requestId;
+
+        if (!currentSelectedDesignId || !requestId) {
+          showMessage(
+            "An error occurred. Please re-open the selection window and try again."
+          );
+
+          return;
+        }
+
+        e.target.disabled = true;
+
+        e.target.textContent = "Submitting...";
+
+        try {
+          const data = await handleApiResponse(
+            await fetch(`${API_BASE_URL}/requests/${requestId}/select-design`, {
+              method: "PUT",
+
+              headers: { "Content-Type": "application/json" },
+
+              body: JSON.stringify({ design_id: currentSelectedDesignId }),
+            })
+          );
+
+          showMessage(data.message);
+
+          designSelectionModal.classList.add("hidden");
+
+          const storedUser = loadCurrentUser();
+
+          if (storedUser) fetchCustomerQuotations(storedUser.user_id);
+        } catch (error) {
+          showMessage(error.message || "Failed to select design.");
+        } finally {
+          e.target.disabled = false;
+
+          e.target.textContent = "Confirm Selection";
+        }
+      }
+
+      async function handleDesignUpload(e, requestId) {
+        e.preventDefault();
+
+        const form = e.target;
+
+        const fileInput = form.querySelector('input[type="file"]');
+
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+          showMessage("Please select at least one image to upload.");
+
+          return;
+        }
+
+        const formData = new FormData();
+
+        for (const file of fileInput.files) {
+          formData.append("designs", file);
+        }
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Uploading...";
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/requests/${requestId}/designs`,
+            {
+              method: "POST",
+
+              body: formData,
+            }
+          );
+
+          const data = await handleApiResponse(response);
+
+          showMessage(data.message);
+
+          fetchManufacturerRequests("pending"); // Re-fetch all requests and show 'pending' tab
+        } catch (error) {
+          console.error("Upload error:", error);
+
+          showMessage(error.message || "Failed to upload designs.");
+
+          submitButton.disabled = false;
+
+          submitButton.textContent = "Upload Designs";
+        }
+      }
+
+      // --- Initialization and Event Delegation ---
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // --- Assign Element References ---
+
+        loginPagesSection = document.getElementById("login-pages");
+
+        appContentContainer = document.getElementById("app-content-container");
+
+        settingsPage = document.getElementById("settings-page");
+
+        trophyForm = document.getElementById("trophy-form");
+
+        modal = document.getElementById("modal");
+
+        modalMessage = document.getElementById("modal-message");
+
+        materialSelect = document.getElementById("material");
+
+        subMaterialContainer = document.getElementById(
+          "sub-material-container"
+        );
+
+        signupRoleSelect = document.getElementById("signup-role");
+
+        gstinContainer = document.getElementById("gstin-container");
+
+        employeeIdContainer = document.getElementById("employeeid-container");
+
+        settingsLink = document.getElementById("settings-link");
+
+        darkModeToggle = document.getElementById("dark-mode-toggle");
+
+        addressManagementSection = document.getElementById(
+          "address-management-section"
+        );
+
+        customerAddressList = document.getElementById("customer-address-list");
+
+        addAddressForm = document.getElementById("add-address-form");
+
+        addressModal = document.getElementById("address-modal");
+
+        adminRequestsList = document.getElementById("admin-requests-list");
+
+        adminUsersList = document.getElementById("admin-users-list");
+
+        quotationList = document.getElementById("quotation-list");
+
+        customizationSection = document.getElementById("customization-section");
+
+        dashboardSection = document.getElementById("dashboard-section");
+
+        manufacturerRequestsList = document.getElementById(
+          "manufacturer-requests-list"
+        );
+
+        customerLoginForm = document.getElementById("customer-login-form");
+
+        manufacturerLoginForm = document.getElementById(
+          "manufacturer-login-form"
+        );
+
+        adminLoginForm = document.getElementById("admin-login-form");
+
+        signupForm = document.getElementById("signup-form");
+
+        grievanceForm = document.getElementById("grievance-form");
+
+        userNav = document.getElementById("user-nav");
+
+        sidebarUserNav = document.getElementById("sidebar-user-nav");
+
+        sidebarAuthLinks = document.getElementById("sidebar-auth-links");
+
+        userIdDisplay = document.getElementById("user-id");
+
+        sidebarUserId = document.getElementById("sidebar-user-id");
+
+        blurOverlay = document.getElementById("blur-overlay");
+
+        sidebarMenu = document.getElementById("sidebar-menu");
+
+        designSelectionModal = document.getElementById(
+          "design-selection-modal"
+        );
+
+        designGalleryContainer = document.getElementById(
+          "design-gallery-container"
+        );
+
+        designModalCloseBtn = document.getElementById("design-modal-close-btn");
+
+        designModalConfirmBtn = document.getElementById(
+          "design-modal-confirm-btn"
+        );
+
+        manufacturerHeading = document.getElementById("manufacturer-heading");
+
+        // --- Dark Mode Functions ---
+
+        const applyTheme = (isDark) => {
+          if (isDark) {
+            document.body.classList.add("dark");
+
+            if (darkModeToggle) darkModeToggle.checked = true;
+          } else {
+            document.body.classList.remove("dark");
+
+            if (darkModeToggle) darkModeToggle.checked = false;
+          }
+        };
+
+        const loadDarkModeState = () => {
+          const savedTheme = localStorage.getItem("theme");
+
+          let isDark = savedTheme === "dark";
+
+          if (savedTheme === null) {
+            const prefersDark = window.matchMedia(
+              "(prefers-color-scheme: dark)"
+            ).matches;
+
+            isDark = prefersDark;
+          }
+
+          applyTheme(isDark);
+        };
+
+        const toggleDarkMode = () => {
+          const isDark = document.body.classList.contains("dark");
+
+          const newIsDark = !isDark;
+
+          applyTheme(newIsDark);
+
+          localStorage.setItem("theme", newIsDark ? "dark" : "light");
+        };
+
+        // 1. Theme Initialization
+
+        loadDarkModeState();
+
+        // 2. Initial render
+
+        renderAppContent("customer", "customize");
+
+        // 3. Attach Event Listeners
+
+        if (darkModeToggle) {
+          darkModeToggle.addEventListener("change", toggleDarkMode);
+        }
+
+        if (materialSelect) {
+          materialSelect.addEventListener("change", handleMaterialChange);
+        }
+
+        if (signupRoleSelect) {
+          signupRoleSelect.addEventListener("change", handleSignupRoleChange);
+        }
+
+        handleSignupRoleChange();
+
+        if (grievanceForm) {
+          grievanceForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            showMessage(
+              "Grievance submitted successfully. We will review your complaint shortly."
+            );
+
+            e.target.reset();
+          });
+        }
+
+        if (trophyForm) {
+          trophyForm.addEventListener("submit", handleTrophySubmit);
+        }
+
+        if (document.getElementById("sidebar-logout-btn")) {
+          document
+            .getElementById("sidebar-logout-btn")
+            .addEventListener("click", logoutBtnClickHandler);
+        }
+
+        const detailsForm = document.getElementById("user-details-form");
+
+        if (detailsForm) {
+          detailsForm.addEventListener("submit", handleUserUpdate);
+        }
+
+        if (addAddressForm) {
+          addAddressForm.addEventListener("submit", handleAddAddress);
+        }
+
+        // Login Forms
+
+        if (customerLoginForm)
+          customerLoginForm.addEventListener("submit", (e) =>
+            handleLogin(e, "customer")
+          );
+
+        if (manufacturerLoginForm)
+          manufacturerLoginForm.addEventListener("submit", (e) =>
+            handleLogin(e, "manufacturer")
+          );
+
+        if (adminLoginForm)
+          adminLoginForm.addEventListener("submit", (e) =>
+            handleLogin(e, "admin")
+          );
+
+        if (signupForm) signupForm.addEventListener("submit", handleSignup);
+
+        // --- ADMIN EVENT DELEGATION ---
+
+        const adminPageContainer = document.getElementById("admin-page");
+
+        if (adminPageContainer) {
+          adminPageContainer.addEventListener("click", (e) => {
+            if (e.target.classList.contains("delete-request-btn")) {
+              deleteAdminRequest(e.target.getAttribute("data-id"));
+            }
+
+            if (e.target.classList.contains("delete-user-btn")) {
+              deleteAdminUser(
+                e.target.getAttribute("data-id"),
+                e.target.getAttribute("data-email")
+              );
+            }
+          });
+        }
+
+        // --- ADDRESS MANAGEMENT EVENT DELEGATION ---
+
+        if (addressManagementSection) {
+          addressManagementSection.addEventListener("click", (e) => {
+            if (e.target.classList.contains("delete-address-btn")) {
+              deleteAddress(e.target.getAttribute("data-address-id"));
+            }
+          });
+        }
+
+        // --- CUSTOMER QUOTATION EVENT DELEGATION ---
+
+        if (dashboardSection) {
+          dashboardSection.addEventListener("click", (e) => {
+            const target = e.target;
+
+            if (target.classList.contains("approve-quote-btn")) {
+              approveQuote(target.getAttribute("data-id"));
+            }
+
+            if (target.classList.contains("decline-quote-btn")) {
+              declineQuote(target.getAttribute("data-id"));
+            }
+
+            if (target.classList.contains("show-designs-btn")) {
+              fetchAndShowDesigns(target.getAttribute("data-id"));
+            }
+          });
+        }
+
+        // --- MANUFACTURER QUOTATION EVENT DELEGATION ---
+
+        const manufacturerPage = document.getElementById("manufacturer-page");
+
+        if (manufacturerPage) {
+          // Listener for forms (submit quote, upload designs)
+
+          manufacturerPage.addEventListener("submit", (e) => {
+            if (e.target.classList.contains("submit-quote-form")) {
+              e.preventDefault();
+
+              const id = e.target.getAttribute("data-quote-id");
+
+              submitQuote(e, id);
+            }
+
+            if (e.target.classList.contains("upload-design-form")) {
+              e.preventDefault();
+
+              const id = e.target.getAttribute("data-quote-id");
+
+              handleDesignUpload(e, id);
+            }
+          });
+
+          // Listener for status dropdowns
+
+          manufacturerPage.addEventListener("change", (e) => {
+            if (e.target.classList.contains("status-update-select")) {
+              const id = e.target.getAttribute("data-id");
+
+              const newStatus = e.target.value;
+
+              updateOrderStatus(id, newStatus);
+            }
+          });
+        }
+
+// --- NAVIGATION EVENT LISTENERS (*** THIS BLOCK IS THE FIX ***) ---
+
+document
+  .getElementById("menu-toggle-btn")
+  .addEventListener("click", showSidebar);
+
+document
+  .getElementById("sidebar-close-btn")
+  .addEventListener("click", hideSidebar);
+
+document
+  .getElementById("blur-overlay")
+  .addEventListener("click", hideSidebar);
+
+document.getElementById("brand-title").addEventListener("click", () => {
+  // Go to the correct "home" page based on role
+  const user = loadCurrentUser();
+  if (user && user.role === "manufacturer") {
+    // --- FIX: Call renderAppContent ---
+    renderAppContent("manufacturer", "pending"); // Render default mfr view
+  } else {
+    renderAppContent("customer", "customize"); // Default for customer/logged out
+  }
+});
+
+// Customer Sidebar Nav Links
+document.getElementById("nav-home").addEventListener("click", (e) => {
+  e.preventDefault();
+  renderAppContent("customer", "customize");
+});
+
+document
+  .getElementById("nav-my-quotations")
+  .addEventListener("click", (e) => {
+    e.preventDefault();
+    renderAppContent("customer", "myquotations");
+  });
+
+// --- FIX: Manufacturer Sidebar Nav Links ---
+document
+  .getElementById("nav-mfr-new-requests")
+  .addEventListener("click", (e) => {
+    e.preventDefault();
+    // Call renderAppContent, passing 'pending' as the viewType
+    renderAppContent("manufacturer", "pending");
+  });
+
+document
+  .getElementById("nav-mfr-pricing")
+  .addEventListener("click", (e) => {
+    e.preventDefault();
+    renderAppContent("manufacturer", "design_selected");
+  });
+
+document
+  .getElementById("nav-mfr-uploaded")
+  .addEventListener("click", (e) => {
+    e.preventDefault();
+    renderAppContent("manufacturer", "awaiting_customer_selection");
+  });
+
+document
+  .getElementById("nav-mfr-approved")
+  .addEventListener("click", (e) => {
+    e.preventDefault();
+    renderAppContent("manufacturer", "approved_work");
+  });
+
+// Common Sidebar Nav Links
+document
+  .getElementById("settings-link")
+  .addEventListener("click", (e) => {
+    e.preventDefault();
+    renderAppContent("settings");
+  });
+
+document.getElementById("nav-about").addEventListener("click", (e) => {
+  e.preventDefault();
+  renderAppContent("about");
+});
+
+document.getElementById("nav-help").addEventListener("click", (e) => {
+  e.preventDefault();
+  renderAppContent("help");
+});
+
+// Sidebar Auth Buttons
+document
+  .getElementById("sidebar-nav-login-btn")
+  .addEventListener("click", toggleLoginDropdown);
+
+document
+  .getElementById("login-role-customer")
+  .addEventListener("click", () => selectLoginRole("customer"));
+
+document
+  .getElementById("login-role-manufacturer")
+  .addEventListener("click", () => selectLoginRole("manufacturer"));
+
+document
+  .getElementById("login-role-admin")
+  .addEventListener("click", () => selectLoginRole("admin"));
+
+document
+  .getElementById("sidebar-nav-signup-btn")
+  .addEventListener("click", () => toggleAuthForms("signup"));
+
+// Login Page Toggles
+document
+  .getElementById("toggle-signup-btn-1")
+  .addEventListener("click", () => toggleAuthForms("signup"));
+
+document
+  .getElementById("toggle-signup-btn-2")
+  .addEventListener("click", () => toggleAuthForms("signup"));
+
+document
+  .getElementById("toggle-signup-btn-3")
+  .addEventListener("click", () => toggleAuthForms("signup"));
+
+document
+  .getElementById("toggle-login-btn")
+  .addEventListener("click", () => toggleAuthForms("login"));
+
+        // Modal Buttons
+
+        document
+          .getElementById("modal-ok-btn")
+          .addEventListener("click", () => modal.classList.add("hidden"));
+
+        document
+          .getElementById("address-modal-close-btn")
+          .addEventListener("click", hideAddressModal);
+
+        document
+          .getElementById("toggle-add-address-btn")
+          .addEventListener("click", showAddressModal);
+
+        // Design Modal Listeners
+
+        if (designModalCloseBtn) {
+          designModalCloseBtn.addEventListener("click", () =>
+            designSelectionModal.classList.add("hidden")
+          );
+        }
+
+        if (designModalConfirmBtn) {
+          designModalConfirmBtn.addEventListener(
+            "click",
+            handleDesignSelection
+          );
+        }
+      });
+      (function() {
+  const API = typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : (window.location.origin + '/api');
+  const pmModal = document.getElementById('__payment_modal');
+  const pmClose = document.getElementById('__pm_close');
+  const pmCancel = document.getElementById('__pm_cancel');
+  const pmForm = document.getElementById('__pm_form');
+  const pmAmountEl = document.getElementById('__pm_amount');
+  const pmRequestIdInput = document.getElementById('__pm_request_id');
+  const pmStatus = document.getElementById('__pm_status');
+  const pmSubmitBtn = document.getElementById('__pm_submit');
+
+  function openPaymentModal(requestId, amount) {
+    pmRequestIdInput.value = requestId;
+    pmAmountEl.textContent = '₹' + Number(amount || 0).toFixed(2);
+    pmStatus.textContent = '';
+    pmModal.style.display = 'flex';
+  }
+  function closePaymentModal() {
+    pmForm.reset();
+    pmModal.style.display = 'none';
+  }
+  pmClose?.addEventListener('click', closePaymentModal);
+  pmCancel?.addEventListener('click', closePaymentModal);
+  pmModal?.addEventListener('click', function(e){ if (e.target === pmModal) closePaymentModal(); });
+
+ // UPDATED: Show in-page payment section instead of navigating
+document.addEventListener('click', async function (ev) {
+  const btn = ev.target.closest && ev.target.closest('.approve-quote-btn');
+  if (!btn) return;
+  ev.preventDefault();
+
+  const stored = localStorage.getItem('currentUser');
+  if (!stored) { showMessage('Please login first.'); return; }
+
+  let user;
+  try { user = JSON.parse(stored); } catch { showMessage('Invalid login data.'); return; }
+  if (user.role !== 'customer') { showMessage('Only customers can make payments.'); return; }
+
+  const requestId = btn.getAttribute('data-id') || btn.dataset.id;
+  if (!requestId) { showMessage('Request id missing.'); return; }
+
+  // Try to extract price from the quotation card
+  let price = null;
+  try {
+    const container = btn.closest('div');
+    if (container) {
+      const text = container.innerText;
+      const m = text.match(/₹\s*([\d,]+(?:\.\d+)?)/);
+      if (m) price = m[1].replace(/,/g, '');
+    }
+  } catch (e) {}
+
+  // Fallback — fetch from API if price not found
+  if (!price) {
+    try {
+      const res = await fetch(`${API_BASE_URL || (window.location.origin + '/api')}/requests/${requestId}`);
+      const data = await res.json();
+      price = data.request?.price || 0;
+    } catch (err) {
+      console.error('Error fetching request price:', err);
+      price = 0;
+    }
+  }
+
+  // Show the in-page payment section instead of navigating
+  if (typeof showPaymentPage === 'function') {
+    showPaymentPage(requestId, price);
+  } else {
+    // fallback — open modal if payment page not added
+    if (typeof openPaymentModal === 'function') openPaymentModal(requestId, price);
+    else showMessage('Payment UI not available.');
+  }
+});
+
+  
+
+  pmForm?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const requestId = pmRequestIdInput.value;
+    const amountText = pmAmountEl.textContent.replace(/[^\d.]/g, '');
+    const amount = parseFloat(amountText) || 0;
+    const method = document.getElementById('__pm_method')?.value || 'card';
+    if (!requestId || amount <= 0) {
+      pmStatus.style.color = 'crimson';
+      pmStatus.textContent = 'Invalid payment info.';
+      return;
+    }
+    pmSubmitBtn.disabled = true;
+    pmSubmitBtn.textContent = 'Processing...';
+    const gateway_response = JSON.stringify({
+      demo: true,
+      card_last4: (document.getElementById('__pm_card_num')?.value || '').slice(-4),
+      method
+    });
+    try {
+      const resp = await fetch(API + '/requests/' + requestId + '/pay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount, method, gateway_response })
+      });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.message || 'Payment failed');
+      pmStatus.style.color = 'green';
+      pmStatus.textContent = json.message || 'Payment successful';
+      setTimeout(() => {
+        closePaymentModal();
+        try {
+          const curr = localStorage.getItem('currentUser');
+          if (curr && typeof fetchCustomerQuotations === 'function') {
+            const u = JSON.parse(curr);
+            if (u?.role === 'customer') fetchCustomerQuotations(u.user_id);
+          }
+        } catch(e){}
+      }, 800);
+    } catch(err) {
+      pmStatus.style.color = 'crimson';
+      pmStatus.textContent = err.message || 'Payment failed';
+    } finally {
+      pmSubmitBtn.disabled = false;
+      pmSubmitBtn.textContent = 'Pay Now';
+    }
+  });
+})();
+// ===================== PAYMENT PAGE LOGIC =====================
+const paymentPage = document.getElementById("payment-page");
+const payAmount = document.getElementById("payment-amount");
+const payForm = document.getElementById("payment-form");
+const payRequestId = document.getElementById("payment-request-id");
+const payStatus = document.getElementById("payment-status");
+const cancelPayBtn = document.getElementById("cancel-payment-btn");
+
+function showPaymentPage(requestId, amount) {
+  // Hide everything else (main dashboard, etc.)
+  document.querySelectorAll("main > section, #admin-dashboard, #manufacturer-dashboard, #customer-dashboard")
+    .forEach(el => el.classList.add("hidden"));
+  // Show payment page
+  paymentPage.classList.remove("hidden");
+  payAmount.textContent = `₹${Number(amount).toFixed(2)}`;
+  payRequestId.value = requestId;
+}
+
+// Accept button opens payment page (only for customers)
+document.addEventListener("click", async function (ev) {
+  const btn = ev.target.closest(".approve-quote-btn");
+  if (!btn) return;
+  ev.preventDefault();
+
+  const stored = localStorage.getItem("currentUser");
+  if (!stored) { showMessage("Please login first."); return; }
+
+  let user;
+  try { user = JSON.parse(stored); } catch { showMessage("Invalid login data."); return; }
+  if (user.role !== "customer") { showMessage("Only customers can make payments."); return; }
+
+  const requestId = btn.getAttribute("data-id") || btn.dataset.id;
+  let price = null;
+  try {
+    const text = btn.closest("div").innerText;
+    const match = text.match(/₹\\s*([\\d,]+(?:\\.\\d+)?)/);
+    if (match) price = match[1].replace(/,/g, "");
+  } catch {}
+
+  // fallback fetch
+  if (!price) {
+    const res = await fetch(`${API_BASE_URL || (window.location.origin + '/api')}/requests/${requestId}`);
+    const data = await res.json();
+    price = data.request?.price || 0;
+  }
+  showPaymentPage(requestId, price);
+});
+
+// Handle payment form submit
+payForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = payRequestId.value;
+  const amount = Number(payAmount.textContent.replace(/[^\d.]/g, "")) || 0;
+  const method = document.getElementById("payment-method").value;
+  payStatus.textContent = "Processing payment...";
+
+  try {
+    const resp = await fetch(`${API_BASE_URL || (window.location.origin + '/api')}/requests/${id}/pay`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount, method, gateway_response: JSON.stringify({ demo: true }) })
+    });
+    const json = await resp.json();
+    if (!resp.ok) throw new Error(json.message);
+    payStatus.textContent = "✅ Payment successful!";
+    payStatus.classList.add("text-green-400");
+    setTimeout(() => {
+      paymentPage.classList.add("hidden");
+      // Refresh quotations (if available)
+      const user = JSON.parse(localStorage.getItem("currentUser"));
+      if (user?.role === "customer" && typeof fetchCustomerQuotations === "function") {
+        fetchCustomerQuotations(user.user_id);
+      }
+      document.querySelector("#customer-dashboard")?.classList.remove("hidden");
+    }, 1200);
+  } catch (err) {
+    payStatus.textContent = "❌ " + (err.message || "Payment failed");
+    payStatus.classList.add("text-red-400");
+  }
+});
+
+// Cancel button
+cancelPayBtn.addEventListener("click", () => {
+  paymentPage.classList.add("hidden");
+  document.querySelector("#customer-dashboard")?.classList.remove("hidden");
+});
+// ===================== END PAYMENT PAGE LOGIC =====================
+
+
+
+    </script>
+  </body>
+</html>
